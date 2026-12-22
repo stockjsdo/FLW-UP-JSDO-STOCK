@@ -84,7 +84,7 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 #login label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #seed{margin-top:12px}
 </style>
-<div id="login" hidden><form class="panel" id="lf">
+<div id="login"><form class="panel" id="lf">
   <h2 style="margin:0">تسجيل الدخول</h2>
   <label>الإيميل<input id="le" type="email" autocomplete="username" required></label>
   <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
@@ -170,10 +170,10 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 </section></div></main>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 {
@@ -359,17 +359,22 @@ function renderAll(){IM=issuedMap();renderStock();renderDash();renderVouchers();
   if(!document.activeElement||!$('vch').contains(document.activeElement))renderLines();else $('vNo').textContent='رقم '+pad(nextNo())}
 
 /* ---------- boot ---------- */
+if(!window.firebase||!window.FIREBASE_CONFIG){
+  $('lf').addEventListener('submit',e=>{e.preventDefault();$('lm').className='msg err';$('lm').textContent='ما قدرت أحمّل ملفات الموقع. حدّث الصفحة، وإذا تكرر جرّب شبكة ثانية.'});
+  $('login').hidden=false;throw new Error('firebase missing');
+}
 firebase.initializeApp(window.FIREBASE_CONFIG);
 const auth=firebase.auth();
 let unsubs=[];
-$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lb').disabled=true;$('lm').className='msg';$('lm').textContent='';
-  try{await auth.signInWithEmailAndPassword($('le').value.trim(),$('lp').value)}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lb').disabled=true;$('lm').className='msg ok';$('lm').textContent='جاري الدخول…';
+  const slow=setTimeout(()=>{$('lm').className='msg err';$('lm').textContent='الاتصال بخدمة الدخول بطيء أو محجوب في هذي الشبكة. جرّب شبكة ثانية.'},15000);
+  try{await auth.signInWithEmailAndPassword($('le').value.trim(),$('lp').value);clearTimeout(slow);$('lm').textContent=''}
   catch(err){const c=(err&&err.code)||'';const M={
     'auth/invalid-credential':'الإيميل أو كلمة المرور غلط.','auth/wrong-password':'كلمة المرور غلط.','auth/user-not-found':'ما فيه مستخدم بهذا الإيميل. أضفه في Firebase ← Authentication ← Users.',
     'auth/invalid-email':'الإيميل مكتوب غلط.','auth/operation-not-allowed':'تسجيل الدخول بالإيميل مو مفعّل. فعّل Email/Password في Firebase ← Authentication ← Sign-in method.',
     'auth/too-many-requests':'محاولات كثيرة. انتظر شوي وحاول مرة ثانية.','auth/network-request-failed':'مشكلة في الاتصال بالإنترنت.',
     'auth/unauthorized-domain':'الموقع مو مضاف في Firebase ← Authentication ← Settings ← Authorized domains.','auth/configuration-not-found':'Authentication مو مفعّل في مشروع Firebase. افتح Authentication واضغط Get started.'};
-    $('lm').className='msg err';$('lm').textContent=(M[c]||'ما قدرت أدخل.')+(c?' ('+c+')':'')}
+    clearTimeout(slow);$('lm').className='msg err';$('lm').textContent=(M[c]||'ما قدرت أدخل.')+(c?' ('+c+')':'')}
   $('lb').disabled=false});
 $('logout').addEventListener('click',()=>auth.signOut());
 auth.onAuthStateChanged(u=>{
