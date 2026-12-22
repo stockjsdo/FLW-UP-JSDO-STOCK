@@ -103,6 +103,10 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 .ln .f{display:grid;grid-template-columns:minmax(0,1fr) 5em;gap:8px}
 .ln select,.ln input{background:var(--panel)}
 .vch label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.hint{font-size:13px;margin:6px 0 0;min-height:1.2em;color:var(--mute)}.hint.ok{color:var(--ok)}.hint.warn{color:var(--warn)}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sig div{background:var(--soft);border-radius:8px;padding:8px 10px;display:grid}
+.sig span{font-size:12px;color:var(--mute)}.sig b{font-size:14px;color:var(--brown)}
 .empty{color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:16px;text-align:center;font-size:15px}
 .done{border:1px solid var(--ok);border-radius:8px;padding:12px;margin-top:12px}
 .done b{color:var(--ok)}
@@ -140,7 +144,11 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 
   <aside class="panel vch" id="vch">
     <h2>سند صرف جديد <span id="vNo"></span></h2>
-    <label>اسم المستلم<input id="vName" autocomplete="off" placeholder="اكتب اسم المصروف له"></label>
+    <label>اسم المستلم<input id="vName" list="emps" autocomplete="off" placeholder="اكتب اسم المصروف له"></label>
+    <datalist id="emps"></datalist>
+    <label style="margin-top:10px">رئيس الجهة الطالبة<select id="vHead"><option value="">— اختر —</option></select></label>
+    <p class="hint" id="vHeadHint"></p>
+    <div class="sig"><div><span>إدارة المستودعات</span><b id="sigW"></b></div><div><span>مأمور العهدة</span><b id="sigK"></b></div></div>
     <div class="lines" id="lines"></div>
     <div class="empty" id="linesEmpty">اضغط "صرف" جنب أي صنف عشان تضيفه للسند. يتسع السند لـ 8 أصناف.</div>
     <button id="commit" style="width:100%;margin-top:12px" disabled>اعتمد الصرف وجهّز النموذج</button>
@@ -229,6 +237,21 @@ const CMAP={'أقلام':[22,24,25,26,27,28,29,30,31,32,35,36,37,38,76,77,78,79,
 const C2={};for(const c in CMAP)for(const n of CMAP[c])C2[n]=c;
 const catOf=it=>it.cat||C2[Number(String(it.code).split('-')[1])]||'متفرقات';
 let cat='all';
+/* ---------- signers ---------- */
+const STORE_MGR='أ. عبدالحميد السرحاني', CUSTODIAN='م. محمد علي عسيري';
+const HEADS={
+ 'د. عمرو زهير مسعود':['علي محمد الشمري','علي الشمري','أحمد العازمي','عبدالرحمن العتيبي','محمد عسيري','محمد علي عسيري','بشير سالم الشراري','بشير الشراري','الهنوف الجنيدي','علي عقيلي','أحمد عسيري','أحمد يحيى عسيري','ممدوح القويعي'],
+ 'م. فيصل الصقار':['عبدالعزيز الرويلي','فهد المقبل','سعود السعدون'],
+ 'د. أمل عبدالحميد شقير':['محمد العلي','عادل الشمري'],
+ 'م. حسن زين الدين':['علي القرني','علي العلي'],
+ 'م. محمد عسيري':['عبدالحميد السرحاني'],
+ 'م. علي عقيلي':['عبدالله الكويكبي','عبدالله دغريري'],
+ 'م. سطام القريني':['ابراهيم ابو غيث','ريم الشميمري'],
+ 'د. أحمد جميل قطان':['سطام القريني','عمرو زهير مسعود','عمرو مسعود','حسن زين الدين','فيصل الصقار','أمل عبدالحميد شقير','أمل شقير']
+};
+const norm=t=>String(t||'').replace(/^\s*(م|د|أ|ا)\s*\.\s*/,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ').trim();
+const EMP={};for(const h in HEADS)for(const n of HEADS[h])EMP[norm(n)]=h;
+const headFor=n=>EMP[norm(n)]||'';
 
 let items=[],vouchers=[],gotI=false,gotV=false,db=null;
 let lines=[],filter='all',lastDoc=null;
@@ -311,13 +334,15 @@ $('commit').addEventListener('click',async()=>{
   if(!db){msg('ما أقدر أحفظ الحين. تأكد إنك مسجّل دخول.');return}
   if(!name){msg('اكتب اسم المستلم.');$('vName').focus();return}
   if(!lines.length){msg('أضف صنف واحد على الأقل.');return}
+  const head=$('vHead').value;
+  if(!head){msg('اختر رئيس الجهة الطالبة.');$('vHead').focus();return}
   // validate quantities per store
   const need={};for(const l of lines){const k=l.code+'|'+l.store;need[k]=(need[k]||0)+Number(l.qty)}
   for(const k in need){const [code,s]=k.split('|');const it=items.find(i=>i.code===code);const av=it?left(it,s):0;
     if(need[k]>av){msg(`${it?it.name:code}: المتوفر في ${sName(s)} ${fmt(av)} بس.`);return}}
   busy=true;$('commit').disabled=true;msg('جاري الحفظ…',true);
   const date=today();let no=0;
-  const doc={no:0,date,recipient:name,at:Date.now(),cancelled:false,
+  const doc={no:0,date,recipient:name,head,wm:STORE_MGR,km:CUSTODIAN,at:Date.now(),cancelled:false,
     lines:lines.map(l=>{const it=items.find(i=>i.code===l.code);return {code:l.code,name:it.name,unit:it.unit,type:it.type,store:l.store,qty:Number(l.qty)}})};
   try{
     await db.runTransaction(async tx=>{
@@ -326,7 +351,7 @@ $('commit').addEventListener('click',async()=>{
       doc.no=no;tx.set(ref,{last:no});tx.set(db.doc('vouchers/v'+pad(no)),doc);
     });
   }catch(e){busy=false;$('commit').disabled=false;msg('ما انحفظ السند. حاول مرة ثانية.');return}
-  lines=[];$('vName').value='';lastDoc=doc;renderLines();
+  lines=[];$('vName').value='';headManual=false;$('vHead').value='';headHint();lastDoc=doc;renderLines();
   $('vMsg').textContent='';$('done').hidden=false;$('doneT').textContent=`انصرف السند رقم ${pad(no)} لـ ${name}، وانخصمت الكميات.`;
   busy=false;
   await download(doc,$('vMsg'));
@@ -342,7 +367,7 @@ async function buildDocx(v){
   if(!tplBuf){const r=await fetch('template.docx');if(!r.ok)throw new Error('tpl');tplBuf=await r.arrayBuffer()}
   const zip=await JSZip.loadAsync(tplBuf);
   let x=await zip.file('word/document.xml').async('string');
-  const d=formDate(v.date),val={SN:pad(v.no),HD:d,SD:d,RN:v.recipient};
+  const d=formDate(v.date),val={SN:pad(v.no),HD:d,SD:d,RN:v.recipient,HN:v.head||'',WN:v.wm||STORE_MGR,KN:v.km||CUSTODIAN};
   (v.lines||[]).slice(0,8).forEach((l,i)=>{const k=i+1;
     Object.assign(val,{['c'+k]:l.code,['n'+k]:l.name,['u'+k]:l.unit,['q'+k]:String(l.qty),['p'+k]:String(l.qty),
       ['d'+k]:l.type==='مستديم'?'√':'',['h'+k]:l.type==='مستديم'?'':'√'})});
@@ -367,7 +392,7 @@ async function download(v,m){
 function renderVouchers(){
   const q=$('vq').value.trim().toLowerCase();
   const list=vouchers.slice().sort((a,b)=>Number(b.no)-Number(a.no)).filter(v=>!q||pad(v.no).includes(q)||String(v.recipient||'').toLowerCase().includes(q)||(v.lines||[]).some(l=>String(l.name).toLowerCase().includes(q)||String(l.code).toLowerCase().includes(q)));
-  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(pad(v.no))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button><button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}</td></tr>`).join('');
+  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(pad(v.no))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}${v.head?`<div class="mute" style="font-size:13px">رئيس الجهة: ${esc(v.head)}</div>`:''}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button><button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}</td></tr>`).join('');
   $('vtbEmpty').hidden=list.length>0||!gotV;
 }
 $('vq').addEventListener('input',renderVouchers);
@@ -411,6 +436,25 @@ function renderDash(){
 
 function renderAll(){IM=issuedMap();renderStock();renderDash();renderVouchers();
   if(!document.activeElement||!$('vch').contains(document.activeElement))renderLines();else $('vNo').textContent='رقم '+pad(nextNo())}
+
+/* ---------- signers UI ---------- */
+$('vHead').innerHTML='<option value="">— اختر —</option>'+Object.keys(HEADS).map(h=>`<option>${esc(h)}</option>`).join('');
+$('emps').innerHTML=[...new Set(Object.values(HEADS).flat())].sort((a,b)=>a.localeCompare(b,'ar')).map(n=>`<option value="${esc(n)}">`).join('');
+$('sigW').textContent=STORE_MGR;$('sigK').textContent=CUSTODIAN;
+let headManual=false;
+function headHint(){const n=$('vName').value.trim(),h=$('vHead'),hint=$('vHeadHint'),auto=headFor(n);
+  if(!headManual)h.value=auto;
+  const nn=norm(n),warn=[];
+  if(nn&&nn===norm(CUSTODIAN))warn.push('المستلم هو نفسه مأمور العهدة');
+  if(nn&&nn===norm(STORE_MGR))warn.push('المستلم هو نفسه إدارة المستودعات');
+  if(warn.length){hint.className='hint warn';hint.textContent='⚠️ '+warn.join('، ')+'.';return}
+  if(!n){hint.className='hint';hint.textContent='';return}
+  if(auto&&h.value===auto){hint.className='hint ok';hint.textContent='✓ تحدد تلقائيًا حسب الموظف';return}
+  if(!auto){hint.className='hint warn';hint.textContent='الاسم مو موجود في قائمة الموظفين، اختر رئيس الجهة يدويًا.';return}
+  hint.className='hint warn';hint.textContent='غيّرت رئيس الجهة يدويًا، والمعتاد لهذا الموظف: '+auto;
+}
+$('vName').addEventListener('input',()=>{headManual=false;headHint()});
+$('vHead').addEventListener('change',()=>{headManual=true;headHint()});
 
 /* ---------- boot ---------- */
 if(!window.firebase||!window.FIREBASE_CONFIG){
