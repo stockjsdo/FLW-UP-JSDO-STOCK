@@ -9,3 +9,5 @@
 - `firestore.rules`: قواعد الحماية، تُنسخ في Firestore ← Rules.
 
 البيانات (الكميات والسندات) محفوظة في Firebase Firestore، والدخول بالإيميل وكلمة المرور من Firebase Authentication.
+
+رابط الموقع: https://stockjsdo.github.io/FLW-UP-JSDO-STOCK/
