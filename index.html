@@ -195,7 +195,7 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
 <main id="v-dashboard" class="band" style="padding-top:20px" hidden><div class="wrap">
   <div class="exp panel">
     <div><h2 style="margin:0">تصدير إجمالي المخزون</h2><p class="mute" style="margin:2px 0 0;font-size:14px">الرصيد القيدي = الكمية الحالية حتى تاريخ اليوم <b id="expDate"></b></p></div>
-    <div class="row2" style="margin:0;align-items:center"><select id="expScope" aria-label="المستودع" style="width:auto"><option value="all">كل المستودعات</option><option value="b1">المخزون الرئيسي</option><option value="b2">المستودع الفرعي (الدور الثالث)</option><option value="b3">مستودع قاعة الاجتماع</option></select><button id="expForm">استمارة الجرد (Word)</button><button class="ghost" id="expXlsx">تصدير Excel</button></div>
+    <div class="row2" style="margin:0;align-items:center"><select id="expScope" aria-label="المستودع" style="width:auto"><option value="all">كل المستودعات</option><option value="b1">المخزون الرئيسي</option><option value="b2">المستودع الفرعي (الدور الثالث)</option><option value="b3">مستودع قاعة الاجتماع</option></select><select id="expType" aria-label="نوع الجرد" style="width:auto"><option>دوري</option><option>سنوي</option><option>مفاجئ</option><option>تسليم واستلام</option><option value="">بدون</option></select><button id="expForm">استمارة الجرد (Word)</button><button class="ghost" id="expXlsx">تصدير Excel</button></div>
     <p class="msg" id="expMsg" style="flex-basis:100%;margin:0"></p>
   </div>
   <div class="kpis">
@@ -475,7 +475,7 @@ $('expForm').addEventListener('click',async()=>{
     const row=(x.match(/<w:tr>(?:(?!<w:tr>).)*?\{\{ri\}\}.*?<\/w:tr>/s)||[])[0];if(!row)throw 0;
     const rows=exportRows().map(r=>({ri:r.i,rc:r.it.code,rn:r.it.name,ru:r.it.unit,rb:scopeQty(r.it,sc)}));
     x=x.replace(row,rows.map(r=>row.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(r[k]??''))).join(''));
-    x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe({D1:dd,D2:dd,JT:'',NP:''}[k]??''));
+    x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe({D1:dd,D2:dd,JT:$('expType').value,NP:'',SK:CUSTODIAN,SM:STORE_MGR}[k]??''));
     zip.file('word/document.xml',x);
     const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`استمارة جرد ${scopeName(sc)} ${d}.docx`;
