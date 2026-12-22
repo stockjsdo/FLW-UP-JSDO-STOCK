@@ -1,9 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // يسمح بالقراءة والكتابة لحساب واحد بس: غيّر الإيميل لإيميلك
     function isOwner() {
-      return request.auth != null && request.auth.token.email == "YOUR_EMAIL@example.com";
+      return request.auth != null
+        && request.auth.token.email.lower() == "or.keed.9@gmail.com";
     }
     match /{document=**} {
       allow read, write: if isOwner();
