@@ -8,67 +8,83 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#f1ede8);--mute:light-dark(#5f5a54,#a9a29a);--line:light-dark(#cfc9c1,#3a3531);--acc:#c8371e;--ok:light-dark(#2f6b3a,#7cc48a);--warn:light-dark(#a35a00,#f0a64a);--track:light-dark(#ebe7e1,#2e2a26)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--soft:#f6f7f5;--panel:#fff;--ink:#1c2420;--mute:#66706b;--line:#e3e7e4;--brand:#0f5c45;--brand2:#e8f2ee;--gold:#b8892c;--acc:#0f5c45;--err:#c0392b;--ok:#1d7a4f;--warn:#b26a00;--track:#edf0ee}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+html{background:#fff}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(16px,2.5vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1320px;margin:0 auto}
+.wrap{max-width:1560px;margin:0 auto}
 h1{font-size:clamp(32px,4.5vw,46px);line-height:1.05;margin:0}
 h2{font-size:20px;margin:0 0 12px}
 .mute{color:var(--mute)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(16,40,30,.04)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:8px;padding:8px 16px;background:var(--acc);color:#fff;cursor:pointer}
 button:disabled{opacity:.55;cursor:default}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
 .scroll{overflow-x:auto}
-.msg{font-size:14px;margin:8px 0 0;min-height:1.4em}.msg.err{color:var(--acc)}.msg.ok{color:var(--ok)}
-.bar{height:10px;background:var(--track);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.msg{font-size:14px;margin:8px 0 0;min-height:1.4em}.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.bar{height:10px;background:var(--track);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header{background:var(--brand);color:#fff;border-bottom:4px solid var(--gold)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(26px,3vw,36px)}
+header .mute{color:#cfe3da!important}
 nav{display:flex;gap:6px;flex-wrap:wrap}
-nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:8px;color:var(--ink);text-decoration:none;border:1px solid var(--line);font-weight:500}
-nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav a,nav button{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:999px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);font-weight:500;background:transparent}
+nav a.on{background:#fff;color:var(--brand);border-color:#fff;font-weight:700}
 </style>
-<header class="band" style="padding-bottom:8px"><div class="wrap">
+<header class="band" style="padding-block:18px"><div class="wrap">
   <div><h1>مخزون المستودع</h1><p class="mute" id="state" style="margin:6px 0 0">جاري تحميل البيانات…</p></div>
-  <nav><button class="ghost" id="logout" hidden style="min-height:44px">خروج</button><a href="#stock" data-v="stock">المخزون والصرف</a><a href="#dashboard" data-v="dashboard">لوحة المتابعة</a><a href="#vouchers" data-v="vouchers">سندات الصرف</a></nav>
+  <nav><button id="logout" hidden>خروج</button><a href="#stock" data-v="stock">المخزون والصرف</a><a href="#dashboard" data-v="dashboard">لوحة المتابعة</a><a href="#vouchers" data-v="vouchers">سندات الصرف</a></nav>
 </div></header>
 
 <style>
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:18px;align-items:start}
-@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:1250px){.layout{grid-template-columns:210px minmax(0,1fr)}.layout .vch{grid-column:1/-1;position:static}}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+.cats{position:sticky;top:12px;padding:10px}
+.cats h3{font-size:14px;color:var(--mute);font-weight:500;margin:6px 10px 8px}
+.cats button{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;color:var(--ink);font-weight:500;border-radius:10px;padding:8px 12px;min-height:44px;text-align:start}
+.cats button:hover{background:var(--soft)}
+.cats button.on{background:var(--brand2);color:var(--brand);font-weight:700}
+.cats button span{font-size:13px;color:var(--mute);background:var(--soft);border-radius:999px;padding:0 8px;font-weight:500}
+.cats button.on span{background:#fff;color:var(--brand)}
+@media(max-width:820px){.cats{position:static;display:flex;gap:6px;overflow-x:auto}.cats h3{display:none}.cats button{width:auto;flex:none;gap:8px}}
+#tb td:nth-child(2){min-width:210px}
+@media(max-width:700px){#tb td:nth-child(2){min-width:0}}
+tr.grp td{background:var(--soft);font-weight:700;color:var(--brand);font-size:15px;padding:10px 8px;border-bottom:1px solid var(--line)}
+tr.grp td span{color:var(--mute);font-weight:500;font-size:13px;margin-inline-start:8px}
+tbody tr:not(.grp):hover td{background:#fafbfa}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
 .tools input{flex:1 1 220px;width:auto}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{min-height:40px;padding:4px 12px;font-weight:500;background:transparent;color:var(--ink);border:1px solid var(--line)}
-.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 table{width:100%;border-collapse:collapse}
-th{text-align:start;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:8px;white-space:nowrap}
-td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{text-align:start;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--brand);padding:10px 8px;white-space:nowrap;background:#fff;position:sticky;top:0;z-index:1}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
 td.tot b{font-size:18px}
-tr.out td.tot b{color:var(--acc)} tr.low td.tot b{color:var(--warn)}
+tr.out td.tot b{color:var(--err)} tr.low td.tot b{color:var(--warn)}
 .code{color:var(--mute);font-size:13px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:0 8px;margin-inline-start:6px;background:transparent;color:var(--mute);min-height:0;font-weight:500;cursor:pointer}
-.tag.d{border-color:var(--ink);color:var(--ink)}
+.tag.d{border-color:var(--gold);color:#8a6416}
 td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 .stat{font-size:12px;font-weight:500}
 @media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}td.n{text-align:start}}
 /* voucher */
-.vch{position:sticky;top:12px}
+.vch{position:sticky;top:12px;border-top:4px solid var(--brand)}
 .vch h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .vch h2 span{font-size:15px;color:var(--mute);font-weight:500}
 .lines{display:grid;gap:10px;margin:12px 0}
-.ln{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px;background:var(--bg)}
+.ln{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--soft)}
 .ln .t{display:flex;justify-content:space-between;gap:8px;font-weight:500}
 .ln .t button{min-height:32px;padding:0 10px;font-size:13px}
 .ln .f{display:grid;grid-template-columns:minmax(0,1fr) 5em;gap:8px}
@@ -92,14 +108,15 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
   <button type="submit" id="lb">دخول</button>
   <p class="msg" id="lm"></p>
 </form></div>
-<main id="v-stock" class="band" style="padding-top:8px"><div class="wrap layout">
+<main id="v-stock" class="band" style="padding-top:20px"><div class="wrap layout">
+  <aside class="panel cats" id="cats"></aside>
   <section class="panel">
     <div class="tools">
       <input id="q" type="search" placeholder="ابحث باسم الصنف أو رقمه" aria-label="بحث">
       <div class="chips" id="flt"><button data-f="all" class="on">الكل</button><button data-f="avail">متوفر</button><button data-f="low">قارب ينفد</button><button data-f="out">نافد</button></div>
     </div>
     <div class="scroll"><table class="stack">
-      <thead><tr><th>رقم الصنف</th><th>الصنف</th><th>الوحدة</th><th class="n">الرئيسي</th><th class="n">الفرعي (الدور 3)</th><th class="n">قاعة الاجتماع</th><th class="n">الإجمالي</th><th></th></tr></thead>
+      <thead><tr><th>رقم الصنف</th><th>الصنف</th><th>الوحدة</th><th class="n">الرئيسي</th><th class="n">الفرعي</th><th class="n">القاعة</th><th class="n">الإجمالي</th><th></th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
     <p class="mute" id="tbEmpty" hidden>ما فيه أصناف تطابق البحث.</p>
@@ -121,19 +138,20 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
 .kpi b{display:block;font-size:34px;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
-.kpi.r b{color:var(--acc)}.kpi.w b{color:var(--warn)}
-.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-@media(max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.kpi.r b{color:var(--err)}.kpi{border-top:4px solid var(--brand)}.kpi.w{border-top-color:var(--warn)}.kpi.r{border-top-color:var(--err)}.kpi.w b{color:var(--warn)}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1200px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 .hb{display:grid;gap:10px}
 .hr{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
 .hr .l{overflow-wrap:anywhere}.hr .v{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 @media(max-width:520px){.hr{grid-template-columns:minmax(0,1fr) auto}.hr .bar{grid-column:1/-1;grid-row:2}}
-.bar i.r{background:var(--acc)}.bar i.w{background:var(--warn)}
+.bar i.r{background:var(--err)}.bar i.w{background:var(--warn)}
 .list{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:340px;overflow-y:auto}
 .list li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
 .list li span:last-child{white-space:nowrap;font-weight:700}
 </style>
-<main id="v-dashboard" class="band" style="padding-top:8px" hidden><div class="wrap">
+<main id="v-dashboard" class="band" style="padding-top:20px" hidden><div class="wrap">
   <div class="kpis">
     <div class="kpi"><b id="kItems">–</b><span>صنف في المستودع</span></div>
     <div class="kpi"><b id="kAvail">–</b><span>صنف متوفر</span></div>
@@ -142,6 +160,7 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
     <div class="kpi"><b id="kMonth">–</b><span>سند صرف هذا الشهر</span></div>
   </div>
   <div class="dgrid">
+    <section class="panel"><h2>المتوفر حسب الفئة</h2><div class="hb" id="dCats"></div></section>
     <section class="panel"><h2>الأصناف المتوفرة في كل مستودع</h2><div class="hb" id="dStores"></div></section>
     <section class="panel"><h2>السندات في آخر 6 شهور</h2><div class="hb" id="dMonths"></div></section>
     <section class="panel"><h2>الأكثر صرفًا</h2><div class="hb" id="dTop"></div><p class="mute" id="dTopE" hidden>ما فيه صرف للحين.</p></section>
@@ -159,7 +178,7 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 .vt tr.cx td:last-child{text-decoration:none}
 .vt td button{min-height:36px;padding:4px 10px;font-size:14px;margin:2px}
 </style>
-<main id="v-vouchers" class="band" style="padding-top:8px" hidden><div class="wrap"><section class="panel">
+<main id="v-vouchers" class="band" style="padding-top:20px" hidden><div class="wrap"><section class="panel">
   <div class="tools"><input id="vq" type="search" placeholder="ابحث برقم السند أو اسم المستلم أو الصنف" aria-label="بحث في السندات"></div>
   <div class="scroll"><table class="stack vt">
     <thead><tr><th>رقم السند</th><th>التاريخ</th><th>المستلم</th><th>الأصناف</th><th></th></tr></thead>
@@ -186,6 +205,15 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const formDate=iso=>{const [y,m,d]=String(iso).split('-');return `${d}/${m}/${y}م`};
 const STORES=[['b1','المخزون الرئيسي','الرئيسي'],['b2','المستودع الفرعي (الدور الثالث)','الفرعي (الدور 3)'],['b3','مستودع قاعة الاجتماع','قاعة الاجتماع']];
 const sName=k=>(STORES.find(s=>s[0]===k)||[,''])[1];
+const CATS=['أقلام','ورقيات','أدوات مكتبية','أجهزة','متفرقات'];
+const CMAP={'أقلام':[22,24,25,26,27,28,29,30,31,32,35,36,37,38,76,77,78,79,81],
+ 'ورقيات':[6,7,8,10,11,13,14,43,45,46,48,49,50,51,52,69,70,71,72,73,74,75,82],
+ 'أدوات مكتبية':[1,2,3,4,5,9,12,15,16,17,18,20,21,23,33,34,39,40,41,42,44,53,54,55,56,59,60,61,64,80],
+ 'أجهزة':[19,47,65,66,67,68,83,85,86,87,91,92,93],
+ 'متفرقات':[57,58,62,63,84,88,89,90]};
+const C2={};for(const c in CMAP)for(const n of CMAP[c])C2[n]=c;
+const catOf=it=>it.cat||C2[Number(String(it.code).split('-')[1])]||'متفرقات';
+let cat='all';
 
 let items=[],vouchers=[],gotI=false,gotV=false,db=null;
 let lines=[],filter='all',lastDoc=null;
@@ -206,15 +234,24 @@ function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','d
 addEventListener('hashchange',route);route();
 
 /* ---------- stock table ---------- */
+function renderCats(){
+  const cnt={};for(const it of items){const c=catOf(it);cnt[c]=(cnt[c]||0)+1}
+  $('cats').innerHTML='<h3>الفئات</h3>'+[['all','كل الأصناف',items.length],...CATS.map(c=>[c,c,cnt[c]||0])].map(([k,l,n])=>`<button data-cat="${esc(k)}" class="${cat===k?'on':''}">${esc(l)}<span>${fmt(n)}</span></button>`).join('');
+}
 function renderStock(){
+  renderCats();
   const q=$('q').value.trim().toLowerCase();
   const rows=items.filter(it=>{const st=status(it);
+    if(cat!=='all'&&catOf(it)!==cat)return false;
     if(filter==='avail'&&st==='out')return false;if(filter==='low'&&st!=='low')return false;if(filter==='out'&&st!=='out')return false;
     return !q||String(it.name).toLowerCase().includes(q)||String(it.code).toLowerCase().includes(q)});
-  $('tb').innerHTML=rows.map(it=>{const st=status(it),t=total(it);
-    return `<tr class="${st}"><td><span class="code">${esc(it.code)}</span></td><td>${esc(it.name)}<button class="tag${it.type==='مستديم'?' d':''}" data-type="${esc(it.code)}" title="اضغط للتبديل بين مستديم ومستهلك">${esc(it.type)}</button></td><td>${esc(it.unit)}</td>${STORES.map(([s])=>`<td class="n">${fmt(left(it,s))}</td>`).join('')}<td class="n tot"><b>${fmt(t)}</b>${st==='out'?'<div class="stat" style="color:var(--acc)">نافد</div>':st==='low'?'<div class="stat" style="color:var(--warn)">قارب ينفد</div>':''}</td><td><button class="add" data-add="${esc(it.code)}" ${t-inCart(it.code)<=0?'disabled':''}>صرف</button></td></tr>`}).join('');
+  const row=it=>{const st=status(it),t=total(it);
+    return `<tr class="${st}"><td><span class="code">${esc(it.code)}</span></td><td>${esc(it.name)}<button class="tag${it.type==='مستديم'?' d':''}" data-type="${esc(it.code)}" title="اضغط للتبديل بين مستديم ومستهلك">${esc(it.type)}</button></td><td>${esc(it.unit)}</td>${STORES.map(([s])=>`<td class="n">${fmt(left(it,s))}</td>`).join('')}<td class="n tot"><b>${fmt(t)}</b>${st==='out'?'<div class="stat" style="color:var(--err)">نافد</div>':st==='low'?'<div class="stat" style="color:var(--warn)">قارب ينفد</div>':''}</td><td><button class="add" data-add="${esc(it.code)}" ${t-inCart(it.code)<=0?'disabled':''}>صرف</button></td></tr>`};
+  $('tb').innerHTML=CATS.map(c=>{const g=rows.filter(it=>catOf(it)===c);if(!g.length)return '';
+    return `<tr class="grp"><td colspan="8">${esc(c)}<span>${fmt(g.length)} صنف</span></td></tr>`+g.map(row).join('')}).join('');
   $('tbEmpty').hidden=rows.length>0||!gotI;
 }
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;cat=b.dataset.cat;renderStock()});
 $('q').addEventListener('input',renderStock);
 $('flt').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;filter=b.dataset.f;$('flt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderStock()});
 $('tb').addEventListener('click',async e=>{
@@ -315,7 +352,7 @@ async function download(v,m){
 function renderVouchers(){
   const q=$('vq').value.trim().toLowerCase();
   const list=vouchers.slice().sort((a,b)=>Number(b.no)-Number(a.no)).filter(v=>!q||pad(v.no).includes(q)||String(v.recipient||'').toLowerCase().includes(q)||(v.lines||[]).some(l=>String(l.name).toLowerCase().includes(q)||String(l.code).toLowerCase().includes(q)));
-  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(pad(v.no))}</b>${v.cancelled?' <span class="stat" style="color:var(--acc);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button><button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}</td></tr>`).join('');
+  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(pad(v.no))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button><button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}</td></tr>`).join('');
   $('vtbEmpty').hidden=list.length>0||!gotV;
 }
 $('vq').addEventListener('input',renderVouchers);
@@ -339,10 +376,11 @@ function renderDash(){
   $('kOut').textContent=fmt(st.filter(x=>x.s==='out').length);
   const ym=today().slice(0,7),live=vouchers.filter(v=>!v.cancelled);
   $('kMonth').textContent=fmt(live.filter(v=>String(v.date).startsWith(ym)).length);
+  bars($('dCats'),CATS.map(c=>{const g=items.filter(it=>catOf(it)===c);const av=g.filter(it=>status(it)!=='out').length;return {l:c,v:av,t:`${fmt(av)} من ${fmt(g.length)}`}}));
   bars($('dStores'),STORES.map(([s,n])=>({l:n,v:items.filter(it=>left(it,s)>0).length,t:fmt(items.filter(it=>left(it,s)>0).length)+' صنف'})));
   const months=[];const d=new Date();d.setDate(1);
   for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);const k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');
-    months.push({l:x.toLocaleDateString('ar-SA-u-ca-gregory',{month:'long',year:'numeric'}),v:live.filter(v=>String(v.date).startsWith(k)).length})}
+    months.push({l:x.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'}),v:live.filter(v=>String(v.date).startsWith(k)).length})}
   bars($('dMonths'),months);
   const tq={};for(const v of live)for(const l of v.lines||[]){tq[l.code]=(tq[l.code]||0)+Number(l.qty)}
   const top=Object.entries(tq).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([c,q])=>{const it=items.find(i=>i.code===c);return {l:it?it.name:c,v:q,t:fmt(q)+' '+(it?it.unit:'')}});
@@ -386,7 +424,7 @@ auth.onAuthStateChanged(u=>{
   $('state').textContent='جاري تحميل البيانات…';
   unsubs.push(db.collection('stock').onSnapshot(s=>{gotI=true;items=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));
     $('seed').hidden=items.length>0;
-    $('state').textContent=`${fmt(items.length)} صنف · آخر تحديث ${new Date().toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'})}`;renderAll()},
+    $('state').textContent=`${fmt(items.length)} صنف · آخر تحديث ${new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})}`;renderAll()},
     err=>{$('state').textContent='تعذّر تحميل الأصناف. تأكد إن حسابك له صلاحية.'}));
   unsubs.push(db.collection('vouchers').onSnapshot(s=>{gotV=true;vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{}));
 });
