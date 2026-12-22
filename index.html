@@ -195,7 +195,7 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
 <main id="v-dashboard" class="band" style="padding-top:20px" hidden><div class="wrap">
   <div class="exp panel">
     <div><h2 style="margin:0">تصدير إجمالي المخزون</h2><p class="mute" style="margin:2px 0 0;font-size:14px">الرصيد القيدي = الكمية الحالية حتى تاريخ اليوم <b id="expDate"></b></p></div>
-    <div class="row2" style="margin:0"><button id="expXlsx">تصدير Excel</button><button class="ghost" id="expForm" hidden>استمارة الجرد (Word)</button></div>
+    <div class="row2" style="margin:0;align-items:center"><select id="expScope" aria-label="المستودع" style="width:auto"><option value="all">كل المستودعات</option><option value="b1">المخزون الرئيسي</option><option value="b2">المستودع الفرعي (الدور الثالث)</option><option value="b3">مستودع قاعة الاجتماع</option></select><button id="expForm">استمارة الجرد (Word)</button><button class="ghost" id="expXlsx">تصدير Excel</button></div>
     <p class="msg" id="expMsg" style="flex-basis:100%;margin:0"></p>
   </div>
   <div class="kpis">
@@ -439,6 +439,8 @@ function bars(el,rows,cls){const mx=Math.max(1,...rows.map(r=>r.v));
 function chart(el,rows,cls){const mx=Math.max(1,...rows.map(r=>r.v));
   el.innerHTML=rows.map(r=>`<div class="cr"><span class="l">${esc(r.l)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</span><div class="cb"><i class="${cls}" style="width:${Math.max(3,r.v/mx*100).toFixed(1)}%"></i></div><span class="v">${esc(r.t)}</span></div>`).join('')}
 /* ---------- export ---------- */
+const scopeName=k=>k==='all'?'كل المستودعات':sName(k);
+const scopeQty=(it,k)=>k==='all'?total(it):left(it,k);
 function exportRows(){
   return CATS.flatMap(c=>items.filter(it=>catOf(it)===c)).map((it,i)=>({it,i:i+1,cat:catOf(it),used:STORES.reduce((a,[s])=>a+(IM[it.code+'|'+s]||0),0),cur:STORES.map(([s])=>left(it,s)),tot:total(it)}));
 }
@@ -448,17 +450,38 @@ $('expXlsx').addEventListener('click',()=>{
     if(!window.XLSX)throw 0;
     const d=today(),dd=formDate(d);
     const head=['م','رقم الصنف','اسم الصنف','الفئة','نوع الصنف','الوحدة','رصيد آخر جرد','المصروف حتى التاريخ','المخزون الرئيسي','المستودع الفرعي (الدور الثالث)','مستودع قاعة الاجتماع','الرصيد القيدي'];
-    const aoa=[['المكتب الاستراتيجي لتطوير منطقة الجوف - إدارة المخزون والمستودعات'],['إجمالي المخزون حتى تاريخ '+dd],[],head,
-      ...exportRows().map(r=>[r.i,r.it.code,r.it.name,r.cat,r.it.type||'',r.it.unit,Number(r.it.t0||0),r.used,...r.cur,r.tot])];
+    const sc=$('expScope').value;
+    const aoa=[['المكتب الاستراتيجي لتطوير منطقة الجوف - إدارة المخزون والمستودعات'],['إجمالي المخزون ('+scopeName(sc)+') حتى تاريخ '+dd],[],head,
+      ...exportRows().map(r=>[r.i,r.it.code,r.it.name,r.cat,r.it.type||'',r.it.unit,Number(r.it.t0||0),r.used,...r.cur,scopeQty(r.it,sc)])];
+    head[11]='الرصيد القيدي ('+scopeName(sc)+')';
     const ws=XLSX.utils.aoa_to_sheet(aoa);
     ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:11}},{s:{r:1,c:0},e:{r:1,c:11}}];
     ws['!cols']=[{wch:5},{wch:12},{wch:48},{wch:14},{wch:10},{wch:14},{wch:13},{wch:16},{wch:14},{wch:22},{wch:18},{wch:13}];
     ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:3,c:0},e:{r:aoa.length-1,c:11}})};
     const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
     XLSX.utils.book_append_sheet(wb,ws,'إجمالي المخزون');
-    XLSX.writeFile(wb,`إجمالي المخزون ${d}.xlsx`);
+    XLSX.writeFile(wb,`إجمالي المخزون ${scopeName(sc)} ${d}.xlsx`);
     m.className='msg ok';m.textContent='تم تصدير ملف Excel.';
   }catch(e){m.className='msg err';m.textContent='ما قدرت أصدّر الملف. حدّث الصفحة وحاول مرة ثانية.'}
+});
+let jardBuf=null;
+$('expForm').addEventListener('click',async()=>{
+  const m=$('expMsg');
+  try{
+    if(!window.JSZip)throw 0;
+    if(!jardBuf){const r=await fetch('jard.docx');if(!r.ok)throw 0;jardBuf=await r.arrayBuffer()}
+    const zip=await JSZip.loadAsync(jardBuf);let x=await zip.file('word/document.xml').async('string');
+    const sc=$('expScope').value,d=today(),dd=formDate(d);
+    const row=(x.match(/<w:tr>(?:(?!<w:tr>).)*?\{\{ri\}\}.*?<\/w:tr>/s)||[])[0];if(!row)throw 0;
+    const rows=exportRows().map(r=>({ri:r.i,rc:r.it.code,rn:r.it.name,ru:r.it.unit,rb:scopeQty(r.it,sc)}));
+    x=x.replace(row,rows.map(r=>row.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(r[k]??''))).join(''));
+    x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe({D1:dd,D2:dd,JT:'',NP:''}[k]??''));
+    zip.file('word/document.xml',x);
+    const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`استمارة جرد ${scopeName(sc)} ${d}.docx`;
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    m.className='msg ok';m.textContent='تم تجهيز استمارة الجرد.';
+  }catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز الاستمارة. حدّث الصفحة وحاول مرة ثانية.'}
 });
 function renderDash(){
   $('expDate').textContent=formDate(today());
