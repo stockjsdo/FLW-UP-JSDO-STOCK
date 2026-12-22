@@ -364,7 +364,12 @@ const auth=firebase.auth();
 let unsubs=[];
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lb').disabled=true;$('lm').className='msg';$('lm').textContent='';
   try{await auth.signInWithEmailAndPassword($('le').value.trim(),$('lp').value)}
-  catch(err){$('lm').className='msg err';$('lm').textContent='الإيميل أو كلمة المرور غلط.'}
+  catch(err){const c=(err&&err.code)||'';const M={
+    'auth/invalid-credential':'الإيميل أو كلمة المرور غلط.','auth/wrong-password':'كلمة المرور غلط.','auth/user-not-found':'ما فيه مستخدم بهذا الإيميل. أضفه في Firebase ← Authentication ← Users.',
+    'auth/invalid-email':'الإيميل مكتوب غلط.','auth/operation-not-allowed':'تسجيل الدخول بالإيميل مو مفعّل. فعّل Email/Password في Firebase ← Authentication ← Sign-in method.',
+    'auth/too-many-requests':'محاولات كثيرة. انتظر شوي وحاول مرة ثانية.','auth/network-request-failed':'مشكلة في الاتصال بالإنترنت.',
+    'auth/unauthorized-domain':'الموقع مو مضاف في Firebase ← Authentication ← Settings ← Authorized domains.','auth/configuration-not-found':'Authentication مو مفعّل في مشروع Firebase. افتح Authentication واضغط Get started.'};
+    $('lm').className='msg err';$('lm').textContent=(M[c]||'ما قدرت أدخل.')+(c?' ('+c+')':'')}
   $('lb').disabled=false});
 $('logout').addEventListener('click',()=>auth.signOut());
 auth.onAuthStateChanged(u=>{
