@@ -167,6 +167,19 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
 .kpi b{display:block;font-size:34px;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
 .kpi.r b{color:var(--err)}.kpi{border-top:4px solid var(--brand)}.kpi.w{border-top-color:var(--warn)}.kpi.r{border-top-color:var(--err)}.kpi.w b{color:var(--warn)}
+.exp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;border-inline-start:4px solid var(--gold)}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:1000px){.charts{grid-template-columns:minmax(0,1fr)}}
+.sub{font-size:13px;margin:-8px 0 14px}
+.chart{display:grid;gap:9px}
+.cr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.cr .l{overflow-wrap:anywhere;line-height:1.35}
+.cr .l small{display:block;color:var(--mute);font-size:12px}
+.cb{position:relative;height:26px;background:var(--track);border-radius:6px;overflow:hidden}
+.cb i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;background:var(--brand)}
+.cb i.g{background:var(--gold)}
+.cr .v{font-size:13px;font-weight:700;white-space:nowrap;color:var(--brown);min-width:8em}
+@media(max-width:560px){.cr{grid-template-columns:minmax(0,1fr) auto}.cr .l{grid-column:1/-1}}
 .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:1200px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
@@ -180,6 +193,11 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
 .list li span:last-child{white-space:nowrap;font-weight:700}
 </style>
 <main id="v-dashboard" class="band" style="padding-top:20px" hidden><div class="wrap">
+  <div class="exp panel">
+    <div><h2 style="margin:0">تصدير إجمالي المخزون</h2><p class="mute" style="margin:2px 0 0;font-size:14px">الرصيد القيدي = الكمية الحالية حتى تاريخ اليوم <b id="expDate"></b></p></div>
+    <div class="row2" style="margin:0"><button id="expXlsx">تصدير Excel</button><button class="ghost" id="expForm" hidden>استمارة الجرد (Word)</button></div>
+    <p class="msg" id="expMsg" style="flex-basis:100%;margin:0"></p>
+  </div>
   <div class="kpis">
     <div class="kpi"><b id="kItems">–</b><span>صنف في المستودع</span></div>
     <div class="kpi"><b id="kAvail">–</b><span>صنف متوفر</span></div>
@@ -187,11 +205,14 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
     <div class="kpi r"><b id="kOut">–</b><span>صنف نافد</span></div>
     <div class="kpi"><b id="kMonth">–</b><span>سند صرف هذا الشهر</span></div>
   </div>
+  <div class="charts">
+    <section class="panel"><h2>أكثر المواد صرفًا</h2><p class="mute sub">مجموع الكميات المصروفة من تاريخ الجرد</p><div class="chart" id="cTop"></div><p class="mute" id="cTopE" hidden>ما فيه صرف للحين.</p></section>
+    <section class="panel"><h2>أكثر المواد ركودًا</h2><p class="mute sub">مواد متوفرة ما انصرف منها أو صار لها أطول مدة بدون صرف</p><div class="chart" id="cIdle"></div><p class="mute" id="cIdleE" hidden>ما فيه مواد راكدة.</p></section>
+  </div>
   <div class="dgrid">
     <section class="panel"><h2>المتوفر حسب الفئة</h2><div class="hb" id="dCats"></div></section>
     <section class="panel"><h2>الأصناف المتوفرة في كل مستودع</h2><div class="hb" id="dStores"></div></section>
     <section class="panel"><h2>السندات في آخر 6 شهور</h2><div class="hb" id="dMonths"></div></section>
-    <section class="panel"><h2>الأكثر صرفًا</h2><div class="hb" id="dTop"></div><p class="mute" id="dTopE" hidden>ما فيه صرف للحين.</p></section>
     <section class="panel"><h2>قارب ينفد</h2><ul class="list" id="dLow"></ul><p class="mute" id="dLowE" hidden>ما فيه أصناف قاربت تنفد.</p></section>
     <section class="panel"><h2>نافد</h2><ul class="list" id="dOut"></ul><p class="mute" id="dOutE" hidden>ما فيه أصناف نافدة.</p></section>
     <section class="panel"><h2>أكثر الموظفين استلامًا</h2><ul class="list" id="dPeople"></ul><p class="mute" id="dPeopleE" hidden>ما فيه صرف للحين.</p></section>
@@ -219,6 +240,7 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="vendor/jszip.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
@@ -414,7 +436,32 @@ $('vtb').addEventListener('click',async e=>{
 /* ---------- dashboard ---------- */
 function bars(el,rows,cls){const mx=Math.max(1,...rows.map(r=>r.v));
   el.innerHTML=rows.map(r=>`<div class="hr"><span class="l">${esc(r.l)}</span><div class="bar"><i class="${cls||''}" style="width:${(r.v/mx*100).toFixed(1)}%"></i></div><span class="v">${esc(r.t??fmt(r.v))}</span></div>`).join('')}
+function chart(el,rows,cls){const mx=Math.max(1,...rows.map(r=>r.v));
+  el.innerHTML=rows.map(r=>`<div class="cr"><span class="l">${esc(r.l)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</span><div class="cb"><i class="${cls}" style="width:${Math.max(3,r.v/mx*100).toFixed(1)}%"></i></div><span class="v">${esc(r.t)}</span></div>`).join('')}
+/* ---------- export ---------- */
+function exportRows(){
+  return CATS.flatMap(c=>items.filter(it=>catOf(it)===c)).map((it,i)=>({it,i:i+1,cat:catOf(it),used:STORES.reduce((a,[s])=>a+(IM[it.code+'|'+s]||0),0),cur:STORES.map(([s])=>left(it,s)),tot:total(it)}));
+}
+$('expXlsx').addEventListener('click',()=>{
+  const m=$('expMsg');
+  try{
+    if(!window.XLSX)throw 0;
+    const d=today(),dd=formDate(d);
+    const head=['م','رقم الصنف','اسم الصنف','الفئة','نوع الصنف','الوحدة','رصيد آخر جرد','المصروف حتى التاريخ','المخزون الرئيسي','المستودع الفرعي (الدور الثالث)','مستودع قاعة الاجتماع','الرصيد القيدي'];
+    const aoa=[['المكتب الاستراتيجي لتطوير منطقة الجوف - إدارة المخزون والمستودعات'],['إجمالي المخزون حتى تاريخ '+dd],[],head,
+      ...exportRows().map(r=>[r.i,r.it.code,r.it.name,r.cat,r.it.type||'',r.it.unit,Number(r.it.t0||0),r.used,...r.cur,r.tot])];
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:11}},{s:{r:1,c:0},e:{r:1,c:11}}];
+    ws['!cols']=[{wch:5},{wch:12},{wch:48},{wch:14},{wch:10},{wch:14},{wch:13},{wch:16},{wch:14},{wch:22},{wch:18},{wch:13}];
+    ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:3,c:0},e:{r:aoa.length-1,c:11}})};
+    const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+    XLSX.utils.book_append_sheet(wb,ws,'إجمالي المخزون');
+    XLSX.writeFile(wb,`إجمالي المخزون ${d}.xlsx`);
+    m.className='msg ok';m.textContent='تم تصدير ملف Excel.';
+  }catch(e){m.className='msg err';m.textContent='ما قدرت أصدّر الملف. حدّث الصفحة وحاول مرة ثانية.'}
+});
 function renderDash(){
+  $('expDate').textContent=formDate(today());
   const st=items.map(it=>({it,s:status(it),t:total(it)}));
   $('kItems').textContent=fmt(items.length);
   $('kAvail').textContent=fmt(st.filter(x=>x.s!=='out').length);
@@ -429,8 +476,12 @@ function renderDash(){
     months.push({l:x.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'}),v:live.filter(v=>String(v.date).startsWith(k)).length})}
   bars($('dMonths'),months);
   const tq={};for(const v of live)for(const l of v.lines||[]){tq[l.code]=(tq[l.code]||0)+Number(l.qty)}
-  const top=Object.entries(tq).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([c,q])=>{const it=items.find(i=>i.code===c);return {l:it?it.name:c,v:q,t:fmt(q)+' '+(it?it.unit:'')}});
-  bars($('dTop'),top);$('dTopE').hidden=top.length>0;
+  const top=Object.entries(tq).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([c,q])=>{const it=items.find(i=>i.code===c);return {l:it?it.name:c,v:q,t:fmt(q)+' '+(it?it.unit:'')}});
+  chart($('cTop'),top.map(r=>({l:r.l,v:r.v,t:r.t})),'');$('cTopE').hidden=top.length>0;
+  const last={};for(const v of live)for(const l of v.lines||[]){if(!last[l.code]||v.date>last[l.code])last[l.code]=v.date}
+  const idle=st.filter(x=>x.s!=='out').map(x=>({it:x.it,t:x.t,lastD:last[x.it.code]||'',q:tq[x.it.code]||0}))
+    .sort((a,b)=>(a.lastD?1:0)-(b.lastD?1:0)||(a.lastD<b.lastD?-1:a.lastD>b.lastD?1:0)||b.t-a.t).slice(0,10);
+  chart($('cIdle'),idle.map(x=>({l:x.it.name,sub:x.lastD?'آخر صرف: '+formDate(x.lastD):'ما انصرف منه من الجرد',v:x.t,t:fmt(x.t)+' '+x.it.unit})),'g');$('cIdleE').hidden=idle.length>0;
   const low=st.filter(x=>x.s==='low').sort((a,b)=>a.t-b.t);
   $('dLow').innerHTML=low.map(x=>`<li><span>${esc(x.it.name)}</span><span style="color:var(--warn)">${fmt(x.t)} ${esc(x.it.unit)}</span></li>`).join('');$('dLowE').hidden=low.length>0;
   const out=st.filter(x=>x.s==='out');
