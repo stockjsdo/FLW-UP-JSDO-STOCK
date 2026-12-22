@@ -481,11 +481,11 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lb').disabled=
     clearTimeout(slow);$('lm').className='msg err';$('lm').textContent=(M[c]||'ما قدرت أدخل.')+(c?' ('+c+')':'')}
   $('lb').disabled=false});
 $('logout').addEventListener('click',()=>auth.signOut());
-const OWNER='or.keed.9@gmail.com';
+const EDITORS=['or.keed.9@gmail.com','or.keed.16@gmail.com'];
 let ro=true;
 auth.onAuthStateChanged(u=>{
   unsubs.forEach(f=>f());unsubs=[];
-  ro=!u||String(u.email||'').toLowerCase()!==OWNER;
+  ro=!u||!EDITORS.includes(String(u.email||'').toLowerCase());
   document.body.classList.toggle('ro',ro);
   $('login').hidden=!!u;$('logout').hidden=!u;
   if(!u){db=null;items=[];vouchers=[];gotI=gotV=false;$('lp').value='';renderAll();return}
