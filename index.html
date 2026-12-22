@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مخزون المستودع</title>
+<title>إدارة المخزون والمستودعات | المكتب الاستراتيجي لتطوير منطقة الجوف</title>
+<link rel="icon" href="logo.png">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--soft:#f6f7f5;--panel:#fff;--ink:#1c2420;--mute:#66706b;--line:#e3e7e4;--brand:#0f5c45;--brand2:#e8f2ee;--gold:#b8892c;--acc:#0f5c45;--err:#c0392b;--ok:#1d7a4f;--warn:#b26a00;--track:#edf0ee}
+:root{color-scheme:light;--bg:#fff;--soft:#f6f7f5;--panel:#fff;--ink:#1c2420;--mute:#66706b;--line:#e3e7e4;--brand:#066834;--brand2:#e6f1eb;--gold:#926941;--brown:#564229;--acc:#066834;--err:#c0392b;--ok:#1d7a4f;--warn:#b26a00;--track:#edf0ee}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:#fff}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(16px,2.5vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1560px;margin:0 auto}
 h1{font-size:clamp(32px,4.5vw,46px);line-height:1.05;margin:0}
-h2{font-size:20px;margin:0 0 12px}
+h2{font-size:20px;margin:0 0 12px;color:var(--brown)}
 .mute{color:var(--mute)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(16,40,30,.04)}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
@@ -32,18 +33,30 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 <body>
 
 <style>
-header{background:var(--brand);color:#fff;border-bottom:4px solid var(--gold)}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
-header h1{font-size:clamp(26px,3vw,36px)}
-header .mute{color:#cfe3da!important}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding-block:18px}
+header .logo{height:clamp(64px,7.5vw,104px);width:auto;display:block}
+header .ttl{border-inline-start:4px solid var(--brand);padding-inline-start:20px}
+header h1{font-size:clamp(20px,2vw,26px);color:var(--brown);margin:0;line-height:1.3}
+header #state{margin:4px 0 0;font-size:14px}
+.navbar{background:var(--brand);border-bottom:4px solid var(--gold)}
+.navbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-block:8px}
 nav{display:flex;gap:6px;flex-wrap:wrap}
-nav a,nav button{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:999px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);font-weight:500;background:transparent}
-nav a.on{background:#fff;color:var(--brand);border-color:#fff;font-weight:700}
+nav a,.navbar button{display:inline-flex;align-items:center;min-height:42px;padding:6px 18px;border-radius:999px;color:#fff;text-decoration:none;border:1px solid transparent;font-weight:500;background:transparent}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a.on{background:#fff;color:var(--brand);font-weight:700}
+.navbar button{border-color:rgba(255,255,255,.4)}
 </style>
-<header class="band" style="padding-block:18px"><div class="wrap">
-  <div><h1>مخزون المستودع</h1><p class="mute" id="state" style="margin:6px 0 0">جاري تحميل البيانات…</p></div>
-  <nav><button id="logout" hidden>خروج</button><a href="#stock" data-v="stock">المخزون والصرف</a><a href="#dashboard" data-v="dashboard">لوحة المتابعة</a><a href="#vouchers" data-v="vouchers">سندات الصرف</a></nav>
-</div></header>
+<header>
+  <div class="band" style="padding-block:0"><div class="wrap top">
+    <img class="logo" src="logo.png" alt="المكتب الاستراتيجي لتطوير منطقة الجوف">
+    <div class="ttl"><h1>إدارة المخزون والمستودعات</h1><p class="mute" id="state">جاري تحميل البيانات…</p></div>
+  </div></div>
+  <div class="navbar band" style="padding-block:0"><div class="wrap">
+    <nav><a href="#stock" data-v="stock">المخزون والصرف</a><a href="#dashboard" data-v="dashboard">لوحة المتابعة</a><a href="#vouchers" data-v="vouchers">سندات الصرف</a></nav>
+    <button id="logout" hidden>تسجيل الخروج</button>
+  </div></div>
+</header>
 
 <style>
 .layout{display:grid;grid-template-columns:210px minmax(0,1fr) 340px;gap:20px;align-items:start}
@@ -75,7 +88,7 @@ td.tot b{font-size:18px}
 tr.out td.tot b{color:var(--err)} tr.low td.tot b{color:var(--warn)}
 .code{color:var(--mute);font-size:13px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:0 8px;margin-inline-start:6px;background:transparent;color:var(--mute);min-height:0;font-weight:500;cursor:pointer}
-.tag.d{border-color:var(--gold);color:#8a6416}
+.tag.d{border-color:var(--gold);color:var(--gold)}
 td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 .stat{font-size:12px;font-weight:500}
 @media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}td.n{text-align:start}}
@@ -96,13 +109,15 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 <style>
-#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:16px;z-index:10}
+#login{position:fixed;inset:0;background:var(--soft);display:grid;place-items:center;padding:16px;z-index:10}
 #login form{width:min(100%,380px);display:grid;gap:12px}
 #login label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #seed{margin-top:12px}
 </style>
 <div id="login"><form class="panel" id="lf">
-  <h2 style="margin:0">تسجيل الدخول</h2>
+  <img src="logo.png" alt="المكتب الاستراتيجي لتطوير منطقة الجوف" style="width:100%;max-width:300px;margin:0 auto 4px;display:block">
+  <h2 style="margin:0;color:var(--brown)">إدارة المخزون والمستودعات</h2>
+  <p class="mute" style="margin:0">سجّل دخولك للمتابعة</p>
   <label>الإيميل<input id="le" type="email" autocomplete="username" required></label>
   <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
   <button type="submit" id="lb">دخول</button>
