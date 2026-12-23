@@ -288,6 +288,7 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
         <label>رقم المستند<input id="rDocNo"></label>
         <label>تاريخ المستند<input id="rDocDate" type="date"></label>
         <div class="who">المستلم<b id="rRecv"></b></div>
+        <div class="who">العضو الفني<b id="rTech"></b></div>
         <div class="who">الرئيس المسؤول<b id="rHead"></b></div>
       </div>
       <div class="tools"><input id="sq" type="search" placeholder="ابحث في بنود العقد" aria-label="بحث في البنود"><span class="mute" id="rSum" style="font-size:14px"></span></div>
@@ -602,7 +603,7 @@ function renderAll(){IM=issuedMap();renderStock();renderDash();renderVouchers();
   if(!document.activeElement||!$('vch').contains(document.activeElement))renderLines();else $('vNo').textContent='رقم '+pad(nextNo())}
 
 /* ---------- suppliers ---------- */
-const VAT=1.15, RECV_NAME='أ. عبدالحميد السرحاني', RHEAD_NAME='أ. عبدالحميد السرحاني';
+const VAT=1.15, RECV_NAME='أ. عبدالحميد السرحاني', TECH_NAME='أ. عبدالحميد السرحاني', RHEAD_NAME='م. محمد عسيري';
 let sups=[],supItems=[],receipts=[],curSup=null,gotS=false;
 const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const delivered=(sid,no)=>receipts.filter(r=>!r.cancelled&&r.sup===sid).reduce((a,r)=>a+(r.lines||[]).filter(l=>l.no===no).reduce((b,l)=>b+Number(l.qty||0),0),0);
@@ -649,7 +650,7 @@ function renderSup(){
   chart($('sTop'),top.map(x=>({l:x.i.name,v:x.d/x.i.qty*100,t:(x.d/x.i.qty*100).toFixed(0)+'% ('+fmt(x.d)+' '+x.i.unit+')'})),'');$('sTopE').hidden=top.length>0;
   // receipt form
   if(!$('rNo').dataset.touched)$('rNo').value=pad(nextRNo());
-  $('rRecv').textContent=RECV_NAME;$('rHead').textContent=RHEAD_NAME;
+  $('rRecv').textContent=RECV_NAME;$('rTech').textContent=TECH_NAME;$('rHead').textContent=RHEAD_NAME;
   const q=$('sq').value.trim().toLowerCase();
   const tb=$('supTb');const act=document.activeElement;const keepFocus=act&&tb.contains(act)?act.id:null;
   tb.innerHTML=its.filter(i=>!q||i.name.toLowerCase().includes(q)).map(i=>{const d=delivered(curSup,i.no),rem=i.qty-d,v=rqty[i.no]||'';const over=v&&Number(v)>rem;
@@ -680,7 +681,7 @@ $('rCommit').addEventListener('click',async()=>{
   const no=Number($('rNo').value);if(!(no>0)){m.textContent='اكتب رقم المحضر.';return}
   if(receipts.some(r=>Number(r.no)===no&&!r.cancelled)){m.textContent='رقم المحضر '+pad(no)+' مستخدم من قبل.';return}
   const date=$('rDate').value||today();
-  const doc={no,sup:curSup,date,lines,recv:RECV_NAME,head:RHEAD_NAME,docKind:$('rKind').value.trim(),docNo:$('rDocNo').value.trim(),docDate:$('rDocDate').value,at:Date.now(),cancelled:false};
+  const doc={no,sup:curSup,date,lines,recv:RECV_NAME,tech:TECH_NAME,head:RHEAD_NAME,docKind:$('rKind').value.trim(),docNo:$('rDocNo').value.trim(),docDate:$('rDocDate').value,at:Date.now(),cancelled:false};
   rbusy=true;$('rCommit').disabled=true;m.className='msg ok';m.textContent='جاري الحفظ…';
   try{
     await db.runTransaction(async tx=>{const ref=db.doc('receipts/r'+pad(no));const c=await tx.get(ref);if(c.exists)throw {code:'dup'};tx.set(ref,doc);tx.set(db.doc('meta/rcounter'),{last:Math.max(no,nextRNo()-1)})});
@@ -703,7 +704,7 @@ async function dlReceipt(r,m){
     const words='فقط '+tafqit(tr)+' ريال'+(th?' و'+tafqit(th)+' هللة':'');
     const s=sups.find(z=>z.id===r.sup)||{};const dd=r.docDate?r.docDate.split('-'):['','',''];
     const V={SN:pad(r.no),DT:formDate(r.date),SUP:s.name||'',DKIND:r.docKind||'عرض السعر',DN:r.docNo||'',DDD:dd[2]||'',DMM:dd[1]||'',DYY:dd[0]||'',
-      TW:words,TH:String(th).padStart(2,'0'),TR:String(tr),RN:r.recv||RECV_NAME,TN:'',HN:r.head||RHEAD_NAME,SR:formDate(r.date),ST:'',SH:formDate(r.date)};
+      TW:words,TH:String(th).padStart(2,'0'),TR:String(tr),RN:r.recv||RECV_NAME,TN:r.tech||TECH_NAME,HN:r.head||RHEAD_NAME,SR:formDate(r.date),ST:formDate(r.date),SH:formDate(r.date)};
     x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(V[k]??''));
     zip.file('word/document.xml',x);
     const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
