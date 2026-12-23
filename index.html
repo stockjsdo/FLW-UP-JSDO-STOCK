@@ -76,7 +76,6 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 </aside>
 <header id="top" class="band">
   <div><h1 id="pgT">المخزون والصرف</h1><p>إدارة المخزون والمستودعات · <span id="state">جاري تحميل البيانات…</span></p></div>
-  <button id="newV" type="button">+ سند صرف جديد</button>
 </header>
 
 <style>
@@ -437,7 +436,6 @@ function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','d
   $('pgT').textContent=PG[ok];document.title=PG[ok]+' | إدارة المخزون والمستودعات'}
 addEventListener('hashchange',route);route();
 document.querySelectorAll('#side a[data-go]').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>{const e=$(a.dataset.go);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},80)));
-$('newV').addEventListener('click',()=>{location.hash='stock';setTimeout(()=>{$('vch').scrollIntoView({behavior:'smooth',block:'start'});$('vName').focus({preventScroll:true})},50)});
 
 /* ---------- stock table ---------- */
 let closed=new Set();try{closed=new Set(JSON.parse(localStorage.getItem('closedCats')||'[]'))}catch(e){}
