@@ -644,7 +644,7 @@ function renderAll(){IM=issuedMap();renderStock();renderDash();renderVouchers();
 
 /* ---------- item cards (beta) ---------- */
 let poPre={},kf='all';
-fetch('po_prefill.json').then(r=>r.json()).then(j=>{poPre=j;renderCards()}).catch(()=>{});
+fetch('po_prefill.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{poPre=j;renderCards()}).catch(()=>{});
 const poOf=it=>{const p=poPre[it.code]||{};return {no:it.poNo!==undefined?it.poNo:(p.poNo||''),date:it.poDate!==undefined?it.poDate:(p.poDate||''),qty:it.poQty!==undefined?it.poQty:(p.poQty??'')}};
 function renderCards(){
   const g=$('kgrid');if(!g)return;const act=document.activeElement;if(act&&g.contains(act)&&act.tagName==='INPUT')return;
@@ -795,7 +795,7 @@ $('recTb').addEventListener('click',async e=>{
 });
 $('supSeedB').addEventListener('click',async()=>{
   const m=$('supSeedM');if(!db||sups.length)return;$('supSeedB').disabled=true;m.className='msg ok';m.textContent='جاري الاستيراد…';
-  try{const j=await (await fetch('mhcc.json')).json();const b=db.batch();b.set(db.doc('suppliers/'+j.supplier.id),j.supplier);
+  try{const j=await (await fetch('mhcc.json',{cache:'no-store'})).json();const b=db.batch();b.set(db.doc('suppliers/'+j.supplier.id),j.supplier);
     j.items.forEach(i=>b.set(db.doc('supItems/'+i.sup+'-'+String(i.no).padStart(2,'0')),i));await b.commit();m.textContent='تم استيراد '+j.items.length+' بند.'}
   catch(err){m.className='msg err';m.textContent='ما تم الاستيراد. حاول مرة ثانية.';$('supSeedB').disabled=false}
 });
@@ -860,7 +860,7 @@ auth.onAuthStateChanged(u=>{
 });
 $('seedB').addEventListener('click',async()=>{
   const m=$('seedM');if(!db||items.length)return;$('seedB').disabled=true;m.className='msg ok';m.textContent='جاري الاستيراد…';
-  try{const list=await (await fetch('items.json')).json();const b=db.batch();
+  try{const list=await (await fetch('items.json',{cache:'no-store'})).json();const b=db.batch();
     list.forEach(it=>b.set(db.doc('stock/'+it.code),it));await b.commit();m.textContent='تم استيراد '+list.length+' بند.'}
   catch(err){m.className='msg err';m.textContent='ما تم الاستيراد. حاول مرة ثانية.';$('seedB').disabled=false}
 });
