@@ -53,7 +53,7 @@ nav a.on{background:#fff;color:var(--brand);font-weight:700}
     <div class="ttl"><h1>إدارة المخزون والمستودعات</h1><p class="mute" id="state">جاري تحميل البيانات…</p></div>
   </div></div>
   <div class="navbar band" style="padding-block:0"><div class="wrap">
-    <nav><a href="#stock" data-v="stock">المخزون والصرف</a><a href="#dashboard" data-v="dashboard">لوحة المتابعة</a><a href="#vouchers" data-v="vouchers">سندات الصرف</a><a href="#suppliers" data-v="suppliers">متابعة الموردين</a></nav>
+    <nav><a href="#stock" data-v="stock">المخزون والصرف</a><a href="#dashboard" data-v="dashboard">لوحة المتابعة</a><a href="#vouchers" data-v="vouchers">سندات الصرف</a><a href="#suppliers" data-v="suppliers">متابعة الموردين</a><a href="#cards" data-v="cards">بطاقة الأصناف<span class="beta">تجريبي</span></a></nav>
     <button id="logout" hidden>تسجيل الخروج</button>
   </div></div>
 </header>
@@ -306,6 +306,46 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
     </section>
   </div>
 </div></main>
+<style>
+.beta{font-size:11px;font-weight:500;background:#fff3cd;color:#8a6116;border:1px solid #f0d48a;border-radius:999px;padding:0 7px;margin-inline-start:6px;vertical-align:middle}
+nav a.on .beta{background:#fff3cd}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.icard{background:#fff;border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:12px;padding:14px 16px;display:grid;gap:8px;break-inside:avoid}
+.icard .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.icard .h b{font-size:16px;color:var(--brown);line-height:1.4}
+.icard dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+.icard dt{color:var(--mute)}.icard dd{margin:0;font-weight:500}
+.icard .po{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,.8fr);gap:6px;background:var(--soft);border-radius:8px;padding:8px}
+.icard .po label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+.icard .po input{min-height:36px;padding:4px 6px;font-size:14px}
+.icard .po .ro{font-size:14px;font-weight:700;color:var(--ink);min-height:20px}
+.icard .act{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.icard .act button{min-height:36px;padding:4px 12px;font-size:14px}
+.saved{font-size:12px;color:var(--ok)}
+.pcard{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;inset:0 auto auto 0;width:100%}
+  .pcard{display:block;page-break-after:always;padding:24px;font:14px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#000}
+  .pcard:last-child{page-break-after:auto}
+  .pcard .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #066834;padding-bottom:10px;margin-bottom:14px}
+  .pcard .ph img{height:70px}
+  .pcard h2{font-size:22px;text-align:center;margin:8px 0 14px;color:#000}
+  .pcard table{width:100%;border-collapse:collapse}
+  .pcard td,.pcard th{border:1px solid #000;padding:8px;text-align:start;font-size:14px}
+  .pcard th{background:#eee;width:28%}
+  .pcard .tr{font-size:11px;color:#8a6116;text-align:center;margin-top:8px}
+}
+</style>
+<main id="v-cards" class="band" style="padding-top:20px" hidden><div class="wrap">
+  <div class="sup-head"><div><h2 style="margin:0">بطاقة الأصناف <span class="beta">تجريبي</span></h2><p class="mute" style="margin:4px 0 0;font-size:14px">كل صنف وبيانات أمر الشراء حقه: رقم المستند (أمر الشراء في اعتماد)، وتاريخه، والكمية.</p></div>
+    <div class="row2" style="margin:0"><button id="kPrintAll" type="button">طباعة البطاقات الظاهرة</button></div></div>
+  <div class="tools"><input id="kq" type="search" placeholder="ابحث باسم الصنف أو رقمه أو رقم أمر الشراء" aria-label="بحث في البطاقات">
+    <div class="chips" id="kflt"><button data-k="all" class="on">الكل</button><button data-k="has">لها أمر شراء</button><button data-k="no">بدون أمر شراء</button></div></div>
+  <div class="kgrid" id="kgrid"></div>
+  <div id="printArea" aria-hidden="true"></div>
+</div></main>
 <main id="v-vouchers" class="band" style="padding-top:20px" hidden><div class="wrap"><section class="panel">
   <div class="tools"><input id="vq" type="search" placeholder="ابحث برقم السند أو اسم المستلم أو الصنف" aria-label="بحث في السندات"></div>
   <div class="scroll"><table class="stack vt">
@@ -372,8 +412,8 @@ const nextNo=()=>vouchers.reduce((a,v)=>Math.max(a,Number(v.no||0)),0)+1;
 const inCart=(code,s)=>lines.filter(l=>l.code===code&&(!s||l.store===s)).reduce((a,l)=>a+Number(l.qty||0),0);
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','dashboard','vouchers','suppliers'].includes(v)?v:'stock';
-  for(const n of ['stock','dashboard','vouchers','suppliers'])$('v-'+n).hidden=n!==ok;
+function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','dashboard','vouchers','suppliers','cards'].includes(v)?v:'stock';
+  for(const n of ['stock','dashboard','vouchers','suppliers','cards'])$('v-'+n).hidden=n!==ok;
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))}
 addEventListener('hashchange',route);route();
 
@@ -599,8 +639,43 @@ function renderDash(){
   $('dPeople').innerHTML=ppl.map(([n,c])=>`<li><span>${esc(n)}</span><span>${fmt(c)} سند</span></li>`).join('');$('dPeopleE').hidden=ppl.length>0;
 }
 
-function renderAll(){IM=issuedMap();renderStock();renderDash();renderVouchers();
+function renderAll(){IM=issuedMap();renderStock();renderDash();renderVouchers();if(typeof renderCards==='function')renderCards();
   if(!document.activeElement||!$('vch').contains(document.activeElement))renderLines();else $('vNo').textContent='رقم '+pad(nextNo())}
+
+/* ---------- item cards (beta) ---------- */
+let poPre={},kf='all';
+fetch('po_prefill.json').then(r=>r.json()).then(j=>{poPre=j;renderCards()}).catch(()=>{});
+const poOf=it=>{const p=poPre[it.code]||{};return {no:it.poNo!==undefined?it.poNo:(p.poNo||''),date:it.poDate!==undefined?it.poDate:(p.poDate||''),qty:it.poQty!==undefined?it.poQty:(p.poQty??'')}};
+function renderCards(){
+  const g=$('kgrid');if(!g)return;const act=document.activeElement;if(act&&g.contains(act)&&act.tagName==='INPUT')return;
+  const q=$('kq').value.trim().toLowerCase();
+  const list=CATS.flatMap(c=>items.filter(it=>catOf(it)===c)).filter(it=>{const p=poOf(it);
+    if(kf==='has'&&!p.no)return false;if(kf==='no'&&p.no)return false;
+    return !q||[it.name,it.code,p.no].some(v=>String(v||'').toLowerCase().includes(q))});
+  g.innerHTML=list.map(it=>{const p=poOf(it),c=esc(it.code);
+    const po=ro?`<div><span class="mute" style="font-size:12px">رقم المستند</span><div class="ro">${esc(p.no)||'—'}</div></div><div><span class="mute" style="font-size:12px">التاريخ</span><div class="ro">${p.date?esc(formDate(p.date)):'—'}</div></div><div><span class="mute" style="font-size:12px">الكمية</span><div class="ro">${p.qty!==''?fmt(p.qty):'—'}</div></div>`
+      :`<label>رقم المستند<input id="kn-${c}" data-k="${c}" data-f="poNo" value="${esc(p.no)}" inputmode="numeric"></label><label>التاريخ<input id="kd-${c}" data-k="${c}" data-f="poDate" type="date" value="${esc(p.date)}"></label><label>الكمية<input id="kqy-${c}" data-k="${c}" data-f="poQty" type="number" min="0" step="any" value="${esc(p.qty)}"></label>`;
+    return `<article class="icard"><div class="h"><b>${esc(it.name)}</b><span class="code">${c}</span></div>
+      <dl><dt>الفئة</dt><dd>${esc(catOf(it))} · ${esc(it.type||'')}</dd><dt>الوحدة</dt><dd>${esc(it.unit)}</dd><dt>الرصيد الحالي</dt><dd>${fmt(total(it))}</dd></dl>
+      <div class="po">${po}</div>
+      <div class="act"><span class="saved" id="ks-${c}"></span><button class="ghost" data-kp="${c}" type="button">طباعة البطاقة</button></div></article>`}).join('')||'<p class="mute">ما فيه أصناف تطابق البحث.</p>';
+}
+$('kq').addEventListener('input',renderCards);
+$('kflt').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;kf=b.dataset.k;$('kflt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderCards()});
+$('kgrid').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.k||!db||ro)return;const it=items.find(i=>i.code===t.dataset.k);if(!it)return;
+  const p=poOf(it),up={poNo:p.no,poDate:p.date,poQty:p.qty===''?'':Number(p.qty)};up[t.dataset.f]=t.dataset.f==='poQty'?(t.value===''?'':Number(t.value)):t.value.trim();
+  const s=$('ks-'+t.dataset.k);try{await db.doc('stock/'+it.code).update(up);if(s)s.textContent='✓ انحفظ'}catch(err){if(s){s.style.color='var(--err)';s.textContent='ما انحفظ'}}});
+function printCards(list){
+  $('printArea').innerHTML=list.map(it=>{const p=poOf(it);return `<section class="pcard"><div class="ph"><div><b>إدارة المخزون والمستودعات</b><br><span style="font-size:12px">${esc(formDate(today()))}</span></div><img src="logo.png" alt=""></div>
+    <h2>بطاقة صنف</h2><table><tbody>
+    <tr><th>رقم الصنف</th><td>${esc(it.code)}</td></tr><tr><th>اسم الصنف ووصفه</th><td>${esc(it.name)}</td></tr>
+    <tr><th>الوحدة</th><td>${esc(it.unit)}</td></tr><tr><th>الفئة / النوع</th><td>${esc(catOf(it))} / ${esc(it.type||'')}</td></tr>
+    <tr><th>رقم المستند (أمر الشراء)</th><td>${esc(p.no)}</td></tr><tr><th>تاريخ أمر الشراء</th><td>${p.date?esc(formDate(p.date)):''}</td></tr>
+    <tr><th>إجمالي الكمية في أمر الشراء</th><td>${p.qty!==''?esc(fmt(p.qty)):''}</td></tr></tbody></table><p class="tr">نموذج تجريبي</p></section>`}).join('');
+  setTimeout(()=>window.print(),100);
+}
+$('kgrid').addEventListener('click',e=>{const b=e.target.closest('button[data-kp]');if(!b)return;const it=items.find(i=>i.code===b.dataset.kp);if(it)printCards([it])});
+$('kPrintAll').addEventListener('click',()=>{const q=$('kq').value.trim().toLowerCase();printCards(CATS.flatMap(c=>items.filter(it=>catOf(it)===c)).filter(it=>{const p=poOf(it);if(kf==='has'&&!p.no)return false;if(kf==='no'&&p.no)return false;return !q||[it.name,it.code,p.no].some(v=>String(v||'').toLowerCase().includes(q))}))});
 
 /* ---------- suppliers ---------- */
 const VAT=1.15, RECV_NAME='أ. عبدالحميد السرحاني', TECH_NAME='أ. عبدالحميد السرحاني', RHEAD_NAME='م. محمد عسيري';
