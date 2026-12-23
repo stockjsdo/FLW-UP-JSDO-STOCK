@@ -6,18 +6,19 @@
 <title>إدارة المخزون والمستودعات | المكتب الاستراتيجي لتطوير منطقة الجوف</title>
 <link rel="icon" href="logo.png">
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(vendor/fonts/almarai-arabic-400-normal.woff2)}@font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(vendor/fonts/almarai-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:Almarai;font-weight:700;font-display:swap;src:url(vendor/fonts/almarai-arabic-700-normal.woff2)}@font-face{font-family:Almarai;font-weight:700;font-display:swap;src:url(vendor/fonts/almarai-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:Almarai;font-weight:800;font-display:swap;src:url(vendor/fonts/almarai-arabic-800-normal.woff2)}@font-face{font-family:Almarai;font-weight:800;font-display:swap;src:url(vendor/fonts/almarai-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
-:root{color-scheme:light;--bg:#FFFCF0;--soft:#F6EDD0;--panel:#fff;--ink:#37241F;--mute:#7A6E5E;--line:#E4DCCB;--brand:#2A4B19;--brand2:#E6EDDF;--gold:#96785F;--brown:#4B2E16;--acc:#2A4B19;--beige:#E8E0D0;--tan:#B7AC91;--side:270px;--err:#c0392b;--ok:#1d7a4f;--warn:#b26a00;--track:#edf0ee}
+:root{color-scheme:light;--bg:#fff;--soft:#f6f7f5;--panel:#fff;--ink:#1c2420;--mute:#66706b;--line:#e3e7e4;--brand:#066834;--brand2:#e6f1eb;--gold:#926941;--brown:#564229;--acc:#066834;--err:#c0392b;--ok:#1d7a4f;--warn:#b26a00;--track:#edf0ee}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Almarai,Tahoma,sans-serif;overflow-x:clip;padding-inline-start:var(--side)}
+html{background:#fff}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;padding-inline-start:250px}
 .band{padding-block:clamp(16px,2.5vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1560px;margin:0 auto}
 h1{font-size:clamp(32px,4.5vw,46px);line-height:1.05;margin:0}
 h2{font-size:20px;margin:0 0 12px;color:var(--brown)}
 .mute{color:var(--mute)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(16,40,30,.04)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(16,40,30,.04)}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:8px;padding:8px 16px;background:var(--acc);color:#fff;cursor:pointer}
@@ -32,58 +33,50 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 <body>
 
 <style>
-#side{position:fixed;inset-block:0;inset-inline-start:0;width:var(--side);background:var(--brown);color:#fff;display:flex;flex-direction:column;z-index:5;overflow-y:auto}
-#side .lg{padding:24px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+#side{position:fixed;inset-block:0;inset-inline-start:0;width:250px;background:var(--brand);color:#fff;display:flex;flex-direction:column;gap:4px;padding:18px 14px;z-index:5;overflow-y:auto}
+#side .lg{background:#fff;border-radius:12px;padding:10px;margin-bottom:14px}
 #side .lg img{width:100%;display:block}
-#side .lg div{font-size:12.5px;color:#C9B79A;text-align:center;margin-top:10px}
-#side nav{display:flex;flex-direction:column;gap:2px;padding:6px 14px 10px}
-#side h4{margin:14px 10px 6px;font-size:12px;color:#C9B79A;font-weight:700}
-#side nav a{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;color:#F1E8DA;text-decoration:none;font-size:15px}
-#side nav a:hover{background:rgba(255,255,255,.08)}
-#side nav a.on{background:var(--bg);color:var(--brown);font-weight:800}
-#side .ft{margin-top:auto;padding:14px}
-#side #who{text-align:center;font-size:12.5px;color:#C9B79A;margin-bottom:8px;overflow-wrap:anywhere}
-#side #logout{width:100%;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:500;border-radius:10px}
-#side #logout:hover{background:rgba(255,255,255,.08)}
-#side .sadu{flex:none;height:70px;background:url(brand/flower.svg) repeat-x center/auto 56px}
-#hero{background:var(--brand);color:#fff;position:relative;padding-top:26px;padding-bottom:112px}
-#hero::after{content:"";position:absolute;inset-inline:0;bottom:62px;height:30px;background:url(brand/tri.svg) repeat-x bottom/auto 30px;opacity:.55;pointer-events:none}
-#hero .wrap{display:flex;align-items:center;gap:16px}
-#hero .chev{height:40px;width:auto;filter:brightness(1.6);flex:none}
-#hero h1{font-size:clamp(24px,2.6vw,32px);font-weight:800;line-height:1.3;margin:0}
-#hero p{margin:4px 0 0;font-size:14px;color:var(--tan)}
-#hero #state{color:#E3EADC}
-#hero .role{background:var(--soft);color:var(--brown)}
-main.band{padding-top:0!important;margin-top:-58px;position:relative}
-#supHome>h2{display:none}
-#v-cards .sup-head,#supView>.sup-head{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(42,75,25,.08)}
-#v-stock .panel,#v-dashboard .exp,.sup-list>*:not(#supSeed){box-shadow:0 8px 24px rgba(42,75,25,.08)}
+#side nav{display:flex;flex-direction:column;gap:4px}
+#side h4{margin:12px 8px 4px;font-size:12px;color:#cfe3da;font-weight:500}
+#side nav a{display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:8px 12px;border-radius:8px;color:#fff;text-decoration:none}
+#side nav a:hover{background:rgba(255,255,255,.1)}
+#side nav a.on{background:#fff;color:var(--brand);font-weight:700}
+#side nav a i{font-style:normal;font-size:11px;background:rgba(255,255,255,.2);border-radius:999px;padding:0 7px}
+#side nav a.on i{background:var(--brand2)}
+#side nav a i:empty{display:none}
+#side .ft{margin-top:auto;padding-top:12px}
+#side #who{text-align:center;font-size:12px;color:#cfe3da;margin-bottom:8px;overflow-wrap:anywhere}
+#side #logout{width:100%;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:500}
+#top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:16px;border-bottom:1px solid var(--line);background:#fff}
+#top h1{margin:0;color:var(--brown);font-size:22px;line-height:1.3}
+#top p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+#newV{font-size:14px}
 @media(max-width:900px){
  body{padding-inline-start:0}
- #side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;overflow:visible}
- #side .lg{border:0;padding:12px 16px;flex:1 1 220px}#side .lg img{max-width:220px}#side .lg div{display:none}
- #side .ft{margin:0;padding:12px 16px;display:flex;gap:10px;align-items:center}#side #who{margin:0}#side #logout{width:auto}
- #side nav{flex-direction:row;overflow-x:auto;width:100%;padding:0 10px 10px}#side h4,#side .sadu{display:none}
- #side nav a{flex:none}
+ #side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px}
+ #side .lg{margin:0;flex:0 1 200px}#side .ft{margin:0 auto 0 0;padding:0;display:flex;gap:8px;align-items:center}#side #who{margin:0}#side #logout{width:auto}
+ #side nav{flex-direction:row;overflow-x:auto;width:100%}#side h4{display:none}#side nav a{flex:none}
 }
 </style>
 <aside id="side">
-  <div class="lg"><img src="brand/logo-w.png" alt="المكتب الاستراتيجي لتطوير منطقة الجوف"><div>إدارة المخزون والمستودعات</div></div>
+  <div class="lg"><img src="logo.png" alt="المكتب الاستراتيجي لتطوير منطقة الجوف"></div>
   <nav>
     <h4>المخزون</h4>
     <a href="#stock" data-v="stock">المخزون والصرف</a>
-    <a href="#vouchers" data-v="vouchers">سندات الصرف</a>
-    <a href="#cards" data-v="cards">بطاقة الأصناف<span class="beta">تجريبي</span></a>
+    <a href="#vouchers" data-v="vouchers">سندات الصرف <i id="nVc"></i></a>
+    <a href="#cards" data-v="cards">بطاقة الأصناف <i>تجريبي</i></a>
+    <a href="#dashboard" data-go="expForm">الجرد والتصدير</a>
     <h4>الموردين</h4>
-    <a href="#suppliers" data-v="suppliers">متابعة الموردين</a>
+    <a href="#suppliers" data-v="suppliers">متابعة التوريد</a>
+    <a href="#suppliers" data-go="supList">محاضر الاستلام</a>
     <h4>التقارير</h4>
     <a href="#dashboard" data-v="dashboard">لوحة المتابعة</a>
   </nav>
   <div class="ft"><div id="who"></div><button id="logout" hidden>تسجيل الخروج</button></div>
-  <div class="sadu" aria-hidden="true"></div>
 </aside>
-<header id="hero" class="band">
-  <div class="wrap"><img class="chev" src="brand/chev-g.svg" alt=""><div><h1 id="pgT">المخزون والصرف</h1><p><span id="pgS"></span> <span id="state">جاري تحميل البيانات…</span></p></div></div>
+<header id="top" class="band">
+  <div><h1 id="pgT">المخزون والصرف</h1><p>إدارة المخزون والمستودعات · <span id="state">جاري تحميل البيانات…</span></p></div>
+  <button id="newV" type="button">+ سند صرف جديد</button>
 </header>
 
 <style>
@@ -131,7 +124,7 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 /* voucher */
 .vch{position:sticky;top:12px;border-top:4px solid var(--brand)}
 body.ro .vch,body.ro button.add,body.ro button[data-cx],body.ro #seed{display:none!important}
-body.ro .tag{pointer-events:none}
+body.ro .tag{pointer-events:none}body.ro #newV{display:none}
 body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
 @media(max-width:820px){body.ro .layout{grid-template-columns:minmax(0,1fr)}}
 .role{font-size:13px;background:var(--brand2);color:var(--brand);border-radius:999px;padding:2px 10px;margin-inline-start:8px;font-weight:500}
@@ -336,7 +329,7 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
 </div></main>
 <style>
 .beta{font-size:11px;font-weight:500;background:#fff3cd;color:#8a6116;border:1px solid #f0d48a;border-radius:999px;padding:0 7px;margin-inline-start:6px;vertical-align:middle}
-#side nav a .beta{background:rgba(255,255,255,.14);color:#F1E8DA;border-color:transparent}#side nav a.on .beta{background:var(--beige);color:var(--brown)}
+
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
 .icard{background:#fff;border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:12px;padding:14px 16px;display:grid;gap:8px;break-inside:avoid}
 .icard .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -434,9 +427,11 @@ const inCart=(code,s)=>lines.filter(l=>l.code===code&&(!s||l.store===s)).reduce(
 function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','dashboard','vouchers','suppliers','cards'].includes(v)?v:'stock';
   for(const n of ['stock','dashboard','vouchers','suppliers','cards'])$('v-'+n).hidden=n!==ok;
   document.querySelectorAll('#side nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  const PG={stock:['المخزون والصرف','الأصناف في 3 مستودعات والصرف بنموذج 7 ·'],vouchers:['سندات الصرف','سجل سندات الصرف المعتمدة ·'],cards:['بطاقة الأصناف','نموذج 4 ونموذج 5 · تجريبي ·'],suppliers:['متابعة الموردين','عقد الضيافة ومحاضر الاستلام نموذج 3 ·'],dashboard:['لوحة المتابعة','المؤشرات والجرد والتصدير ·']};
-  $('pgT').textContent=PG[ok][0];$('pgS').textContent=PG[ok][1];document.title=PG[ok][0]+' | إدارة المخزون والمستودعات'}
+  const PG={stock:'المخزون والصرف',vouchers:'سندات الصرف',cards:'بطاقة الأصناف',suppliers:'متابعة الموردين',dashboard:'لوحة المتابعة'};
+  $('pgT').textContent=PG[ok];document.title=PG[ok]+' | إدارة المخزون والمستودعات'}
 addEventListener('hashchange',route);route();
+document.querySelectorAll('#side a[data-go]').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>{const e=$(a.dataset.go);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},80)));
+$('newV').addEventListener('click',()=>{location.hash='stock';setTimeout(()=>{$('vch').scrollIntoView({behavior:'smooth',block:'start'});$('vName').focus({preventScroll:true})},50)});
 
 /* ---------- stock table ---------- */
 let closed=new Set();try{closed=new Set(JSON.parse(localStorage.getItem('closedCats')||'[]'))}catch(e){}
@@ -897,7 +892,7 @@ auth.onAuthStateChanged(u=>{
     $('seed').hidden=items.length>0;
     $('state').innerHTML='';$('state').append(`${fmt(items.length)} صنف · آخر تحديث ${new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})}`);if(ro){const b=document.createElement('span');b.className='role';b.textContent='عرض فقط';$('state').append(b)}renderAll()},
     err=>{$('state').textContent='تعذّر تحميل الأصناف. تأكد إن حسابك له صلاحية.'}));
-  unsubs.push(db.collection('vouchers').onSnapshot(s=>{gotV=true;vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{}));
+  unsubs.push(db.collection('vouchers').onSnapshot(s=>{gotV=true;vouchers=s.docs.map(d=>({id:d.id,...d.data()}));$('nVc').textContent=vouchers.filter(v=>!v.cancelled).length||'';renderAll()},()=>{}));
   unsubs.push(db.collection('suppliers').onSnapshot(s=>{gotS=true;sups=s.docs.map(d=>({id:d.id,...d.data()}));renderSupAll()},()=>{}));
   unsubs.push(db.collection('supItems').onSnapshot(s=>{supItems=s.docs.map(d=>({id:d.id,...d.data()}));renderSupAll()},()=>{}));
   unsubs.push(db.collection('receipts').onSnapshot(s=>{receipts=s.docs.map(d=>({id:d.id,...d.data()}));renderSupAll()},()=>{}));
