@@ -698,7 +698,7 @@ async function dlReceipt(r,m){
     const zip=await JSZip.loadAsync(recBuf);let x=await zip.file('word/document.xml').async('string');
     const row=(x.match(/<w:tr>(?:(?!<w:tr>).)*?\{\{ri\}\}.*?<\/w:tr>/s)||x.match(/<w:tr[ >](?:(?!<w:tr[ >]).)*?\{\{ri\}\}.*?<\/w:tr>/s)||[])[0];if(!row)throw 0;
     let tot=0;
-    const rows=(r.lines||[]).map((l,i)=>{const p=splitSR(l.price),t=splitSR(l.qty*l.price);tot+=Math.round(l.qty*l.price*100);return {ri:i+1,rc:l.no,rn:l.name,ru:l.unit,rq:fmt(l.qty),ph:p.h,pr:p.r,th:t.h,tr:t.r,rm:''}});
+    const rows=(r.lines||[]).map((l,i)=>{const up=Math.round(l.price*VAT*100)/100,lt=Math.round(l.qty*l.price*VAT*100)/100;const p=splitSR(up),t=splitSR(lt);tot+=Math.round(lt*100);return {ri:i+1,rc:l.no,rn:l.name,ru:l.unit,rq:fmt(l.qty),ph:p.h,pr:p.r,th:t.h,tr:t.r,rm:''}});
     x=x.replace(row,rows.map(o=>row.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(o[k]??''))).join(''));
     const tr=Math.floor(tot/100),th=tot%100;
     const words='فقط '+tafqit(tr)+' ريال'+(th?' و'+tafqit(th)+' هللة':'');
