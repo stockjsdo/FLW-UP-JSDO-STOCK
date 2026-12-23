@@ -72,7 +72,15 @@ nav a.on{background:#fff;color:var(--brand);font-weight:700}
 @media(max-width:820px){.cats{position:static;display:flex;gap:6px;overflow-x:auto}.cats h3{display:none}.cats button{width:auto;flex:none;gap:8px}}
 #tb td:nth-child(2){min-width:210px}
 @media(max-width:700px){#tb td:nth-child(2){min-width:0}}
-tr.grp td{background:var(--soft);font-weight:700;color:var(--brand);font-size:15px;padding:10px 8px;border-bottom:1px solid var(--line)}
+tr.grp td{background:var(--soft);font-weight:700;color:var(--brand);font-size:15px;padding:0;border-bottom:1px solid var(--line)}
+tr.grp button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 10px;cursor:pointer}
+tr.grp button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+tr.grp .chev{display:inline-block;transition:transform .15s;font-size:12px;color:var(--mute)}
+tr.grp.closed .chev{transform:rotate(90deg)}
+#tb td:last-child,.stockt th:last-child{position:sticky;inset-inline-end:0;background:#fff;box-shadow:6px 0 8px -6px rgba(0,0,0,.12)}
+#tb tr.grp td:last-child{position:static;box-shadow:none;background:var(--soft)}
+#tb tr:not(.grp):hover td:last-child{background:#fafbfa}
+.fold{display:flex;gap:6px}.fold button{min-height:40px;padding:4px 12px;font-weight:500;background:transparent;color:var(--ink);border:1px solid var(--line)}
 tr.grp td span{color:var(--mute);font-weight:500;font-size:13px;margin-inline-start:8px}
 tbody tr:not(.grp):hover td{background:#fafbfa}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
@@ -137,9 +145,10 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
   <section class="panel">
     <div class="tools">
       <input id="q" type="search" placeholder="ابحث باسم الصنف أو رقمه" aria-label="بحث">
+      <div class="fold"><button id="foldAll" type="button">طي الكل</button><button id="openAll" type="button">فتح الكل</button></div>
       <div class="chips" id="flt"><button data-f="all" class="on">الكل</button><button data-f="avail">متوفر</button><button data-f="low">قارب ينفد</button><button data-f="out">نافد</button></div>
     </div>
-    <div class="scroll"><table class="stack">
+    <div class="scroll"><table class="stack stockt">
       <thead><tr><th>رقم الصنف</th><th>الصنف</th><th>الوحدة</th><th class="n">الرئيسي</th><th class="n">الفرعي</th><th class="n">القاعة</th><th class="n">الإجمالي</th><th></th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
@@ -299,6 +308,8 @@ function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','d
 addEventListener('hashchange',route);route();
 
 /* ---------- stock table ---------- */
+let closed=new Set();try{closed=new Set(JSON.parse(localStorage.getItem('closedCats')||'[]'))}catch(e){}
+const saveClosed=()=>{try{localStorage.setItem('closedCats',JSON.stringify([...closed]))}catch(e){}};
 function renderCats(){
   const cnt={};for(const it of items){const c=catOf(it);cnt[c]=(cnt[c]||0)+1}
   $('cats').innerHTML='<h3>الفئات</h3>'+[['all','كل الأصناف',items.length],...CATS.map(c=>[c,c,cnt[c]||0])].map(([k,l,n])=>`<button data-cat="${esc(k)}" class="${cat===k?'on':''}">${esc(l)}<span>${fmt(n)}</span></button>`).join('');
@@ -313,9 +324,13 @@ function renderStock(){
   const row=it=>{const st=status(it),t=total(it);
     return `<tr class="${st}"><td><span class="code">${esc(it.code)}</span></td><td>${esc(it.name)}<button class="tag${it.type==='مستديم'?' d':''}" data-type="${esc(it.code)}" title="اضغط للتبديل بين مستديم ومستهلك">${esc(it.type)}</button></td><td>${esc(it.unit)}</td>${STORES.map(([s])=>`<td class="n">${fmt(left(it,s))}</td>`).join('')}<td class="n tot"><b>${fmt(t)}</b>${st==='out'?'<div class="stat" style="color:var(--err)">نافد</div>':st==='low'?'<div class="stat" style="color:var(--warn)">قارب ينفد</div>':''}</td><td><button class="add" data-add="${esc(it.code)}" ${t-inCart(it.code)<=0?'disabled':''}>صرف</button></td></tr>`};
   $('tb').innerHTML=CATS.map(c=>{const g=rows.filter(it=>catOf(it)===c);if(!g.length)return '';
-    return `<tr class="grp"><td colspan="8">${esc(c)}<span>${fmt(g.length)} صنف</span></td></tr>`+g.map(row).join('')}).join('');
+    const isC=closed.has(c)&&!q;
+    return `<tr class="grp${isC?' closed':''}"><td colspan="8"><button type="button" data-grp="${esc(c)}" aria-expanded="${!isC}"><span class="chev">▼</span>${esc(c)}<span>${fmt(g.length)} صنف</span></button></td></tr>`+(isC?'':g.map(row).join(''))}).join('');
   $('tbEmpty').hidden=rows.length>0||!gotI;
 }
+$('tb').addEventListener('click',e=>{const g=e.target.closest('button[data-grp]');if(!g)return;const c=g.dataset.grp;closed.has(c)?closed.delete(c):closed.add(c);saveClosed();renderStock()});
+$('foldAll').addEventListener('click',()=>{CATS.forEach(c=>closed.add(c));saveClosed();renderStock()});
+$('openAll').addEventListener('click',()=>{closed.clear();saveClosed();renderStock()});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;cat=b.dataset.cat;renderStock()});
 $('q').addEventListener('input',renderStock);
 $('flt').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;filter=b.dataset.f;$('flt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderStock()});
