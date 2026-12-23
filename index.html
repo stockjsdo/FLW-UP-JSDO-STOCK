@@ -80,9 +80,11 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 </header>
 
 <style>
-.layout{display:grid;grid-template-columns:210px minmax(0,1fr) 340px;gap:20px;align-items:start}
-@media(max-width:1250px){.layout{grid-template-columns:210px minmax(0,1fr)}.layout .vch{grid-column:1/-1;position:static}}
-@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+.lcol{position:sticky;top:12px;display:grid;gap:16px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
+.lcol .cats,.lcol .vch{position:static}
+@media(max-width:1400px){.layout{grid-template-columns:280px minmax(0,1fr)}}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}.lcol{display:contents}.lcol .cats{order:1}.layout>section{order:2}.lcol .vch{order:3}}
 .cats{position:sticky;top:12px;padding:10px}
 .cats h3{font-size:14px;color:var(--mute);font-weight:500;margin:6px 10px 8px}
 .cats button{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;color:var(--ink);font-weight:500;border-radius:10px;padding:8px 12px;min-height:44px;text-align:start}
@@ -92,6 +94,7 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 .cats button.on span{background:#fff;color:var(--brand)}
 @media(max-width:820px){.cats{position:static;display:flex;gap:6px;overflow-x:auto}.cats h3{display:none}.cats button{width:auto;flex:none;gap:8px}}
 #tb td:nth-child(2){min-width:210px}
+@media(max-width:1400px){#tb td:nth-child(2){min-width:140px}table.stockt td,table.stockt th{padding-inline:6px}}
 @media(max-width:700px){#tb td:nth-child(2){min-width:0}}
 tr.grp td{background:var(--soft);font-weight:700;color:var(--brand);font-size:15px;padding:0;border-bottom:1px solid var(--line)}
 tr.grp button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 10px;cursor:pointer}
@@ -122,10 +125,10 @@ td button.add{min-height:38px;padding:4px 12px;font-size:14px}
 .stat{font-size:12px;font-weight:500}
 @media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}td.n{text-align:start}}
 /* voucher */
-.vch{position:sticky;top:12px;border-top:4px solid var(--brand)}
+.vch{border-top:4px solid var(--brand)}
 body.ro .vch,body.ro button.add,body.ro button[data-cx],body.ro #seed{display:none!important}
 body.ro .tag{pointer-events:none}body.ro #newV{display:none}
-body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
+body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
 @media(max-width:820px){body.ro .layout{grid-template-columns:minmax(0,1fr)}}
 .role{font-size:13px;background:var(--brand2);color:var(--brand);border-radius:999px;padding:2px 10px;margin-inline-start:8px;font-weight:500}
 .vch h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -162,7 +165,22 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
   <p class="msg" id="lm"></p>
 </form></div>
 <main id="v-stock" class="band" style="padding-top:20px"><div class="wrap layout">
+  <div class="lcol">
   <aside class="panel cats" id="cats"></aside>
+  <aside class="panel vch" id="vch">
+    <h2>سند صرف جديد <span id="vNo"></span></h2>
+    <label>اسم المستلم<input id="vName" list="emps" autocomplete="off" placeholder="اكتب اسم المصروف له"></label>
+    <datalist id="emps"></datalist>
+    <label style="margin-top:10px">رئيس الجهة الطالبة<select id="vHead"><option value="">— اختر —</option></select></label>
+    <p class="hint" id="vHeadHint"></p>
+    <div class="sig"><div><span>إدارة المستودعات</span><b id="sigW"></b></div><div><span>مأمور العهدة</span><b id="sigK"></b></div></div>
+    <div class="lines" id="lines"></div>
+    <div class="empty" id="linesEmpty">اضغط "صرف" جنب أي صنف عشان تضيفه للسند. يتسع السند لـ 8 أصناف.</div>
+    <button id="commit" style="width:100%;margin-top:12px" disabled>اعتمد الصرف وجهّز النموذج</button>
+    <p class="msg" id="vMsg"></p>
+    <div class="done" id="done" hidden><b id="doneT"></b><div class="row2"><button class="ghost" id="doneDl">تنزيل النموذج مرة ثانية</button></div></div>
+  </aside>
+  </div>
   <section class="panel">
     <div class="tools">
       <input id="q" type="search" placeholder="ابحث باسم الصنف أو رقمه" aria-label="بحث">
@@ -177,19 +195,7 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
     <div id="seed" hidden><p>قاعدة البيانات فاضية. تبي تستورد بنود جرد 22 ديسمبر 2026م (93 بند)؟</p><button id="seedB">استورد البنود</button><p class="msg" id="seedM"></p></div>
   </section>
 
-  <aside class="panel vch" id="vch">
-    <h2>سند صرف جديد <span id="vNo"></span></h2>
-    <label>اسم المستلم<input id="vName" list="emps" autocomplete="off" placeholder="اكتب اسم المصروف له"></label>
-    <datalist id="emps"></datalist>
-    <label style="margin-top:10px">رئيس الجهة الطالبة<select id="vHead"><option value="">— اختر —</option></select></label>
-    <p class="hint" id="vHeadHint"></p>
-    <div class="sig"><div><span>إدارة المستودعات</span><b id="sigW"></b></div><div><span>مأمور العهدة</span><b id="sigK"></b></div></div>
-    <div class="lines" id="lines"></div>
-    <div class="empty" id="linesEmpty">اضغط "صرف" جنب أي صنف عشان تضيفه للسند. يتسع السند لـ 8 أصناف.</div>
-    <button id="commit" style="width:100%;margin-top:12px" disabled>اعتمد الصرف وجهّز النموذج</button>
-    <p class="msg" id="vMsg"></p>
-    <div class="done" id="done" hidden><b id="doneT"></b><div class="row2"><button class="ghost" id="doneDl">تنزيل النموذج مرة ثانية</button></div></div>
-  </aside>
+
 </div></main>
 
 <style>
