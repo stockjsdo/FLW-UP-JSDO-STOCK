@@ -517,7 +517,7 @@ const xe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let tplBuf=null;
 async function buildDocx(v){
   if(!window.JSZip)throw new Error('lib');
-  if(!tplBuf){const r=await fetch('template.docx');if(!r.ok)throw new Error('tpl');tplBuf=await r.arrayBuffer()}
+  if(!tplBuf){const r=await fetch('template.docx',{cache:'no-store'});if(!r.ok)throw new Error('tpl');tplBuf=await r.arrayBuffer()}
   const zip=await JSZip.loadAsync(tplBuf);
   let x=await zip.file('word/document.xml').async('string');
   const d=formDate(v.date),val={SN:pad(v.no),HD:d,SD:d,RN:v.recipient,HN:v.head||'',WN:v.wm||STORE_MGR,KN:v.km||CUSTODIAN};
@@ -594,7 +594,7 @@ $('expForm').addEventListener('click',async()=>{
   const m=$('expMsg');
   try{
     if(!window.JSZip)throw 0;
-    if(!jardBuf){const r=await fetch('jard.docx');if(!r.ok)throw 0;jardBuf=await r.arrayBuffer()}
+    if(!jardBuf){const r=await fetch('jard.docx',{cache:'no-store'});if(!r.ok)throw 0;jardBuf=await r.arrayBuffer()}
     const zip=await JSZip.loadAsync(jardBuf);let x=await zip.file('word/document.xml').async('string');
     const sc=$('expScope').value,d=today(),dd=formDate(d);
     const row=(x.match(/<w:tr>(?:(?!<w:tr>).)*?\{\{ri\}\}.*?<\/w:tr>/s)||[])[0];if(!row)throw 0;
@@ -645,7 +645,7 @@ function renderAll(){IM=issuedMap();renderStock();renderDash();renderVouchers();
 /* ---------- item cards (beta) ---------- */
 let poPre={},kf='all';
 fetch('po_prefill.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{poPre=j;renderCards()}).catch(()=>{});
-const poOf=it=>{const p=poPre[it.code]||{};return {no:it.poNo!==undefined?it.poNo:(p.poNo||''),date:it.poDate!==undefined?it.poDate:(p.poDate||''),qty:it.poQty!==undefined?it.poQty:(p.poQty??'')}};
+const poOf=it=>{const p=poPre[it.code]||{},has=v=>v!==undefined&&v!==null&&v!=='';return {no:has(it.poNo)?it.poNo:(p.poNo||''),date:has(it.poDate)?it.poDate:(p.poDate||''),qty:has(it.poQty)?it.poQty:(p.poQty??'')}};
 function renderCards(){
   const g=$('kgrid');if(!g)return;const act=document.activeElement;if(act&&g.contains(act)&&act.tagName==='INPUT')return;
   const q=$('kq').value.trim().toLowerCase();
@@ -769,7 +769,7 @@ $('rCommit').addEventListener('click',async()=>{
 let recBuf=null;
 async function dlReceipt(r,m){
   try{
-    if(!recBuf){const x=await fetch('receipt.docx');if(!x.ok)throw 0;recBuf=await x.arrayBuffer()}
+    if(!recBuf){const x=await fetch('receipt.docx',{cache:'no-store'});if(!x.ok)throw 0;recBuf=await x.arrayBuffer()}
     const zip=await JSZip.loadAsync(recBuf);let x=await zip.file('word/document.xml').async('string');
     const row=(x.match(/<w:tr>(?:(?!<w:tr>).)*?\{\{ri\}\}.*?<\/w:tr>/s)||x.match(/<w:tr[ >](?:(?!<w:tr[ >]).)*?\{\{ri\}\}.*?<\/w:tr>/s)||[])[0];if(!row)throw 0;
     let tot=0;
