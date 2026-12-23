@@ -320,31 +320,22 @@ nav a.on .beta{background:#fff3cd}
 .icard .po input{min-height:36px;padding:4px 6px;font-size:14px}
 .icard .po .ro{font-size:14px;font-weight:700;color:var(--ink);min-height:20px}
 .icard .act{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.icard .act button{min-height:36px;padding:4px 12px;font-size:14px}
+.icard .act button{min-height:36px;padding:4px 10px;font-size:13px}
+.icard .act .bt{display:flex;gap:6px;flex-wrap:wrap}
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mute);border:1px dashed #f0d48a;border-radius:8px;padding:6px 8px;background:#fffbea}
+.lvl b{display:block;color:var(--ink);font-size:13px}
+.lvlnote{font-size:13px;color:#8a6116;background:#fffbea;border:1px solid #f0d48a;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.icard .loc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.icard .loc input{min-height:34px;padding:4px 8px;font-size:14px}
 .saved{font-size:12px;color:var(--ok)}
-.pcard{display:none}
-@media print{
-  body *{visibility:hidden}
-  #printArea,#printArea *{visibility:visible}
-  #printArea{position:absolute;inset:0 auto auto 0;width:100%}
-  .pcard{display:block;page-break-after:always;padding:24px;font:14px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#000}
-  .pcard:last-child{page-break-after:auto}
-  .pcard .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #066834;padding-bottom:10px;margin-bottom:14px}
-  .pcard .ph img{height:70px}
-  .pcard h2{font-size:22px;text-align:center;margin:8px 0 14px;color:#000}
-  .pcard table{width:100%;border-collapse:collapse}
-  .pcard td,.pcard th{border:1px solid #000;padding:8px;text-align:start;font-size:14px}
-  .pcard th{background:#eee;width:28%}
-  .pcard .tr{font-size:11px;color:#8a6116;text-align:center;margin-top:8px}
-}
 </style>
 <main id="v-cards" class="band" style="padding-top:20px" hidden><div class="wrap">
   <div class="sup-head"><div><h2 style="margin:0">بطاقة الأصناف <span class="beta">تجريبي</span></h2><p class="mute" style="margin:4px 0 0;font-size:14px">كل صنف وبيانات أمر الشراء حقه: رقم المستند (أمر الشراء في اعتماد)، وتاريخه، والكمية.</p></div>
-    <div class="row2" style="margin:0"><button id="kPrintAll" type="button">طباعة البطاقات الظاهرة</button></div></div>
+    <div class="row2" style="margin:0;align-items:center"><label class="mute" style="font-size:13px;display:grid;gap:2px">المستودع في البطاقة<select id="kStore" style="width:auto"><option value="all">كل المستودعات</option><option value="b1">المخزون الرئيسي</option><option value="b2">المستودع الفرعي (الدور الثالث)</option><option value="b3">مستودع قاعة الاجتماع</option></select></label></div></div>
+  <p class="lvlnote">مستويات التخزين (الحد الأعلى، حد الطلب، الحد الأدنى) <b>تجريبية</b>: سيتم النظر فيها بعد مرور 3 أشهر من بداية عام 2027م لحساب معدل الاستهلاك اليومي وفترة الانتظار وأيام الاحتياط.</p>
   <div class="tools"><input id="kq" type="search" placeholder="ابحث باسم الصنف أو رقمه أو رقم أمر الشراء" aria-label="بحث في البطاقات">
     <div class="chips" id="kflt"><button data-k="all" class="on">الكل</button><button data-k="has">لها أمر شراء</button><button data-k="no">بدون أمر شراء</button></div></div>
   <div class="kgrid" id="kgrid"></div>
-  <div id="printArea" aria-hidden="true"></div>
 </div></main>
 <main id="v-vouchers" class="band" style="padding-top:20px" hidden><div class="wrap"><section class="panel">
   <div class="tools"><input id="vq" type="search" placeholder="ابحث برقم السند أو اسم المستلم أو الصنف" aria-label="بحث في السندات"></div>
@@ -658,24 +649,47 @@ function renderCards(){
     return `<article class="icard"><div class="h"><b>${esc(it.name)}</b><span class="code">${c}</span></div>
       <dl><dt>الفئة</dt><dd>${esc(catOf(it))} · ${esc(it.type||'')}</dd><dt>الوحدة</dt><dd>${esc(it.unit)}</dd><dt>الرصيد الحالي</dt><dd>${fmt(total(it))}</dd></dl>
       <div class="po">${po}</div>
-      <div class="act"><span class="saved" id="ks-${c}"></span><button class="ghost" data-kp="${c}" type="button">طباعة البطاقة</button></div></article>`}).join('')||'<p class="mute">ما فيه أصناف تطابق البحث.</p>';
+      <div class="loc">موقع الصنف${ro?`<span style="color:var(--ink)">${esc(it.loc||'—')}</span>`:`<input id="kl-${c}" data-k="${c}" data-f="loc" value="${esc(it.loc||'')}" placeholder="مثال: المخزون الرئيسي - رف 3">`}</div>
+      <div class="lvl" title="تجريبي"><span>الحد الأعلى<b>—</b></span><span>حد الطلب<b>—</b></span><span>الحد الأدنى<b>—</b></span></div>
+      <div class="act"><span class="saved" id="ks-${c}"></span><span class="bt"><button class="ghost" data-kc="${c}" data-m="4" type="button">بطاقة صنف (4)</button><button class="ghost" data-kc="${c}" data-m="5" type="button">مراقبة الصنف (5)</button></span></div></article>`}).join('')||'<p class="mute">ما فيه أصناف تطابق البحث.</p>';
 }
 $('kq').addEventListener('input',renderCards);
 $('kflt').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;kf=b.dataset.k;$('kflt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderCards()});
 $('kgrid').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.k||!db||ro)return;const it=items.find(i=>i.code===t.dataset.k);if(!it)return;
+  if(t.dataset.f==='loc'){const s=$('ks-'+t.dataset.k);try{await db.doc('stock/'+it.code).update({loc:t.value.trim()});if(s)s.textContent='✓ انحفظ'}catch(err){if(s){s.style.color='var(--err)';s.textContent='ما انحفظ'}}return}
   const p=poOf(it),up={poNo:p.no,poDate:p.date,poQty:p.qty===''?'':Number(p.qty)};up[t.dataset.f]=t.dataset.f==='poQty'?(t.value===''?'':Number(t.value)):t.value.trim();
   const s=$('ks-'+t.dataset.k);try{await db.doc('stock/'+it.code).update(up);if(s)s.textContent='✓ انحفظ'}catch(err){if(s){s.style.color='var(--err)';s.textContent='ما انحفظ'}}});
-function printCards(list){
-  $('printArea').innerHTML=list.map(it=>{const p=poOf(it);return `<section class="pcard"><div class="ph"><div><b>إدارة المخزون والمستودعات</b><br><span style="font-size:12px">${esc(formDate(today()))}</span></div><img src="logo.png" alt=""></div>
-    <h2>بطاقة صنف</h2><table><tbody>
-    <tr><th>رقم الصنف</th><td>${esc(it.code)}</td></tr><tr><th>اسم الصنف ووصفه</th><td>${esc(it.name)}</td></tr>
-    <tr><th>الوحدة</th><td>${esc(it.unit)}</td></tr><tr><th>الفئة / النوع</th><td>${esc(catOf(it))} / ${esc(it.type||'')}</td></tr>
-    <tr><th>رقم المستند (أمر الشراء)</th><td>${esc(p.no)}</td></tr><tr><th>تاريخ أمر الشراء</th><td>${p.date?esc(formDate(p.date)):''}</td></tr>
-    <tr><th>إجمالي الكمية في أمر الشراء</th><td>${p.qty!==''?esc(fmt(p.qty)):''}</td></tr></tbody></table><p class="tr">نموذج تجريبي</p></section>`}).join('');
-  setTimeout(()=>window.print(),100);
+function ledger(it,sc){
+  const p=poOf(it),pre=poPre[it.code]||{},rows=[];
+  if(p.no)rows.push({d:p.date,n:p.no,i:p.qty,s:pre.supplier||'',price:pre.price,b:p.qty});
+  const t0=sc==='all'?Number(it.t0||0):Number(it[sc]||0);
+  rows.push({d:'2026-12-22',n:'جرد',s:'رصيد الجرد',b:t0});
+  let bal=t0;
+  const mv=[];for(const v of vouchers){if(v.cancelled)continue;for(const l of v.lines||[]){if(l.code!==it.code)continue;if(sc!=='all'&&l.store!==sc)continue;mv.push({date:v.date,no:Number(v.no),qty:Number(l.qty),to:v.recipient})}}
+  mv.sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.no-b.no);
+  for(const m of mv){bal-=m.qty;rows.push({d:m.date,n:pad(m.no),o:m.qty,t:m.to,b:bal})}
+  return rows;
 }
-$('kgrid').addEventListener('click',e=>{const b=e.target.closest('button[data-kp]');if(!b)return;const it=items.find(i=>i.code===b.dataset.kp);if(it)printCards([it])});
-$('kPrintAll').addEventListener('click',()=>{const q=$('kq').value.trim().toLowerCase();printCards(CATS.flatMap(c=>items.filter(it=>catOf(it)===c)).filter(it=>{const p=poOf(it);if(kf==='has'&&!p.no)return false;if(kf==='no'&&p.no)return false;return !q||[it.name,it.code,p.no].some(v=>String(v||'').toLowerCase().includes(q))}))});
+const dshort=iso=>{if(!iso)return '';const [y,m,d]=String(iso).split('-');return `${d}/${m}/${y}`};
+let cardBuf={};
+async function cardDocx(it,kind,m){
+  try{
+    if(!cardBuf[kind]){const r=await fetch(`card${kind}.docx`,{cache:'no-store'});if(!r.ok)throw 0;cardBuf[kind]=await r.arrayBuffer()}
+    const zip=await JSZip.loadAsync(cardBuf[kind]);let x=await zip.file('word/document.xml').async('string');
+    const sc=$('kStore').value;
+    const F=(x.match(/<!--RF-->([\s\S]*?)<!--\/RF-->/)||[])[1],M=(x.match(/<!--RM-->([\s\S]*?)<!--\/RM-->/)||[])[1];if(!F||!M)throw 0;
+    const L=ledger(it,sc).map(r=>{const pr=r.price!=null&&r.price!==''?splitSR(r.price):null;return {d:dshort(r.d),n:r.n,i:r.i!=null&&r.i!==''?fmt(r.i):'',s:r.s||'',ph:pr?pr.h:'',pr:pr?pr.r:'',o:r.o!=null?fmt(r.o):'',t:r.t||'',b:r.b!=null?fmt(r.b):''}});
+    const out=[];for(let k=0;k<Math.max(8,L.length);k++){const r=L[k]||{};out.push((k?M:F).replace(/\{\{(\w+)\}\}/g,(a,q)=>xe(r[q]??'')))}
+    x=x.replace(/<!--RF-->[\s\S]*?<!--\/RM-->/,out.join(''));
+    const V={JH:'المكتب الاستراتيجي لتطوير منطقة الجوف',ST:sc==='all'?'كل المستودعات':sName(sc),LOC:it.loc||'',MAX:'',ROP:'',MIN:'',CODE:it.code,PART:it.part||'',NAME:it.name,UNIT:it.unit};
+    x=x.replace(/\{\{(\w+)\}\}/g,(a,q)=>xe(V[q]??''));
+    zip.file('word/document.xml',x);
+    const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${kind==='4'?'بطاقة صنف':'بطاقة مراقبة الصنف'} ${it.code}.docx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    if(m){m.style.color='var(--ok)';m.textContent='✓ نزلت البطاقة'}
+  }catch(e){if(m){m.style.color='var(--err)';m.textContent='ما قدرت أجهّز البطاقة'}}
+}
+$('kgrid').addEventListener('click',e=>{const b=e.target.closest('button[data-kc]');if(!b)return;const it=items.find(i=>i.code===b.dataset.kc);if(it)cardDocx(it,b.dataset.m,$('ks-'+it.code))});
 
 /* ---------- suppliers ---------- */
 const VAT=1.15, RECV_NAME='أ. عبدالحميد السرحاني', TECH_NAME='أ. عبدالحميد السرحاني', RHEAD_NAME='م. محمد عسيري';
