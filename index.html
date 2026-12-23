@@ -53,7 +53,7 @@ nav a.on{background:#fff;color:var(--brand);font-weight:700}
     <div class="ttl"><h1>إدارة المخزون والمستودعات</h1><p class="mute" id="state">جاري تحميل البيانات…</p></div>
   </div></div>
   <div class="navbar band" style="padding-block:0"><div class="wrap">
-    <nav><a href="#stock" data-v="stock">المخزون والصرف</a><a href="#dashboard" data-v="dashboard">لوحة المتابعة</a><a href="#vouchers" data-v="vouchers">سندات الصرف</a></nav>
+    <nav><a href="#stock" data-v="stock">المخزون والصرف</a><a href="#dashboard" data-v="dashboard">لوحة المتابعة</a><a href="#vouchers" data-v="vouchers">سندات الصرف</a><a href="#suppliers" data-v="suppliers">متابعة الموردين</a></nav>
     <button id="logout" hidden>تسجيل الخروج</button>
   </div></div>
 </header>
@@ -236,6 +236,75 @@ body.ro .layout{grid-template-columns:210px minmax(0,1fr)}
 .vt tr.cx td:last-child{text-decoration:none}
 .vt td button{min-height:36px;padding:4px 10px;font-size:14px;margin:2px}
 </style>
+<style>
+.sup-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.scard{all:unset;box-sizing:border-box;display:grid;gap:10px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:18px;cursor:pointer}
+.scard:hover{box-shadow:0 4px 14px rgba(16,40,30,.08)}.scard:focus-visible{outline:2px solid var(--brand)}
+.scard h3{margin:0;color:var(--brown);font-size:19px}.scard .mute{font-size:14px}
+.pbar{height:12px;background:var(--track);border-radius:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--brand)}
+.sup-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sup-head h2{margin:0;font-size:22px}
+.back{min-height:40px;padding:4px 14px;font-weight:500;background:transparent;color:var(--brand);border:1px solid var(--line)}
+.rbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-bottom:14px;border-inline-start:4px solid var(--brand)}
+.rbar label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.rbar .who{font-size:13px;color:var(--mute)}.rbar .who b{display:block;color:var(--brown);font-size:14px}
+#supTb input{width:90px;min-height:38px;padding:4px 8px;text-align:center}
+#supTb tr.has td{background:#f2f8f4}
+#supTb td.n,#supT th.n{text-align:center}
+.over{color:var(--err);font-size:12px;display:block}
+.mchart{display:flex;align-items:flex-end;gap:8px;height:180px;padding-top:10px;overflow-x:auto}
+.mcol{flex:1 0 46px;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:4px;height:100%}
+.mcol .bv{font-size:12px;font-weight:700;color:var(--brown)}
+.mcol .bt{width:70%;align-self:end;background:var(--brand);border-radius:6px 6px 0 0;min-height:2px}
+.mcol .bl{font-size:12px;color:var(--mute)}
+.sgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:1000px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-suppliers" class="band" style="padding-top:20px" hidden><div class="wrap">
+  <div id="supHome">
+    <h2>متابعة توريد الموردين</h2>
+    <div class="sup-list" id="supList"></div>
+    <div id="supSeed" class="panel" hidden style="margin-top:14px"><p>بنود عقد ام إتش سي سي للضيافة (38 بند) للحين ما انضافت.</p><button id="supSeedB">استورد بنود العقد</button><p class="msg" id="supSeedM"></p></div>
+  </div>
+  <div id="supView" hidden>
+    <div class="sup-head"><div><h2 id="sName"></h2><p class="mute" id="sMeta" style="margin:4px 0 0"></p></div><button class="back" id="supBack" type="button">← كل الموردين</button></div>
+    <div class="kpis">
+      <div class="kpi"><b id="sk1">–</b><span>قيمة العقد (شامل الضريبة)</span></div>
+      <div class="kpi"><b id="sk2">–</b><span>قيمة المورّد</span></div>
+      <div class="kpi w"><b id="sk3">–</b><span>المتبقي من العقد</span></div>
+      <div class="kpi"><b id="sk4">–</b><span>نسبة التنفيذ</span></div>
+      <div class="kpi"><b id="sk5">–</b><span>محاضر الاستلام</span></div>
+    </div>
+    <div class="sgrid">
+      <section class="panel"><h2>قيمة التوريد حسب الشهر</h2><p class="mute sub">شامل الضريبة، من بداية العقد</p><div class="mchart" id="sMonths"></div></section>
+      <section class="panel"><h2>الأكثر توريدًا</h2><p class="mute sub">نسبة المورّد من كمية العقد</p><div class="chart" id="sTop"></div><p class="mute" id="sTopE" hidden>ما فيه توريد للحين.</p></section>
+    </div>
+    <section class="panel">
+      <h2>محضر استلام جديد</h2>
+      <div class="rbar panel" style="box-shadow:none">
+        <label>رقم المحضر<input id="rNo" inputmode="numeric"></label>
+        <label>تاريخ الاستلام<input id="rDate" type="date"></label>
+        <label>نوع المستند<input id="rKind"></label>
+        <label>رقم المستند<input id="rDocNo"></label>
+        <label>تاريخ المستند<input id="rDocDate" type="date"></label>
+        <div class="who">المستلم<b id="rRecv"></b></div>
+        <div class="who">الرئيس المسؤول<b id="rHead"></b></div>
+      </div>
+      <div class="tools"><input id="sq" type="search" placeholder="ابحث في بنود العقد" aria-label="بحث في البنود"><span class="mute" id="rSum" style="font-size:14px"></span></div>
+      <div class="scroll"><table class="stack" id="supT">
+        <thead><tr><th>م</th><th>البند</th><th>الوحدة</th><th class="n">كمية العقد</th><th class="n">المورّد</th><th class="n">المتبقي</th><th class="n">التنفيذ</th><th class="n">الكمية الموردة الآن</th></tr></thead>
+        <tbody id="supTb"></tbody>
+      </table></div>
+      <div class="row2" style="margin-top:12px;align-items:center"><button id="rCommit">اعتمد المحضر وجهّز النموذج</button><button class="ghost" id="rClear" type="button">تفريغ الكميات</button></div>
+      <p class="msg" id="rMsg"></p>
+    </section>
+    <section class="panel" style="margin-top:16px">
+      <h2>محاضر الاستلام</h2>
+      <div class="scroll"><table class="stack vt"><thead><tr><th>رقم المحضر</th><th>التاريخ</th><th>البنود</th><th class="n">القيمة (شامل الضريبة)</th><th></th></tr></thead><tbody id="recTb"></tbody></table></div>
+      <p class="mute" id="recE" hidden>ما فيه محاضر للحين.</p><p class="msg" id="recMsg"></p>
+    </section>
+  </div>
+</div></main>
 <main id="v-vouchers" class="band" style="padding-top:20px" hidden><div class="wrap"><section class="panel">
   <div class="tools"><input id="vq" type="search" placeholder="ابحث برقم السند أو اسم المستلم أو الصنف" aria-label="بحث في السندات"></div>
   <div class="scroll"><table class="stack vt">
@@ -302,8 +371,8 @@ const nextNo=()=>vouchers.reduce((a,v)=>Math.max(a,Number(v.no||0)),0)+1;
 const inCart=(code,s)=>lines.filter(l=>l.code===code&&(!s||l.store===s)).reduce((a,l)=>a+Number(l.qty||0),0);
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','dashboard','vouchers'].includes(v)?v:'stock';
-  for(const n of ['stock','dashboard','vouchers'])$('v-'+n).hidden=n!==ok;
+function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','dashboard','vouchers','suppliers'].includes(v)?v:'stock';
+  for(const n of ['stock','dashboard','vouchers','suppliers'])$('v-'+n).hidden=n!==ok;
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))}
 addEventListener('hashchange',route);route();
 
@@ -532,6 +601,130 @@ function renderDash(){
 function renderAll(){IM=issuedMap();renderStock();renderDash();renderVouchers();
   if(!document.activeElement||!$('vch').contains(document.activeElement))renderLines();else $('vNo').textContent='رقم '+pad(nextNo())}
 
+/* ---------- suppliers ---------- */
+const VAT=1.15, RECV_NAME='أ. عبدالحميد السرحاني', RHEAD_NAME='أ. عبدالحميد السرحاني';
+let sups=[],supItems=[],receipts=[],curSup=null,gotS=false;
+const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const delivered=(sid,no)=>receipts.filter(r=>!r.cancelled&&r.sup===sid).reduce((a,r)=>a+(r.lines||[]).filter(l=>l.no===no).reduce((b,l)=>b+Number(l.qty||0),0),0);
+const nextRNo=()=>receipts.reduce((a,r)=>Math.max(a,Number(r.no||0)),0)+1;
+const rqty={};
+function tafqit(n){
+  const ones=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+  const tens=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+  const hund=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+  const b1000=x=>{const h=Math.floor(x/100),r=x%100,p=[];if(h)p.push(hund[h]);if(r){if(r<20)p.push(ones[r]);else{const u=r%10,t=Math.floor(r/10);p.push(u?ones[u]+' و'+tens[t]:tens[t])}}return p.join(' و')};
+  const grp=(x,one,two,few,many)=>x===1?one:x===2?two:(x<=10?b1000(x)+' '+few:b1000(x)+' '+many);
+  if(n===0)return 'صفر';
+  const m=Math.floor(n/1e6),t=Math.floor(n%1e6/1000),r=n%1000,p=[];
+  if(m)p.push(grp(m,'مليون','مليونان','ملايين','مليون'));
+  if(t)p.push(grp(t,'ألف','ألفان','آلاف','ألف'));
+  if(r)p.push(b1000(r));
+  return p.join(' و');
+}
+const splitSR=v=>{const c=Math.round(Number(v||0)*100);return {r:String(Math.floor(c/100)),h:String(c%100).padStart(2,'0')}};
+function renderSupHome(){
+  $('supList').innerHTML=sups.map(s=>{const its=supItems.filter(i=>i.sup===s.id);const tot=its.reduce((a,i)=>a+i.qty*i.price,0)*VAT;const dv=its.reduce((a,i)=>a+delivered(s.id,i.no)*i.price,0)*VAT;const pc=tot?dv/tot*100:0;const nr=receipts.filter(r=>r.sup===s.id&&!r.cancelled).length;
+    return `<button class="scard" data-sup="${esc(s.id)}"><h3>${esc(s.name)}</h3><span class="mute">${esc(s.contract||'')} · ${esc(formDate(s.start||''))} – ${esc(formDate(s.end||''))}</span><div class="pbar"><i style="width:${pc.toFixed(1)}%"></i></div><span class="mute">نُفّذ ${pc.toFixed(1)}% · ${fmt(its.length)} بند · ${fmt(nr)} محضر استلام · المتبقي ${money(tot-dv)} ريال</span></button>`}).join('');
+  $('supSeed').hidden=!gotS||sups.length>0||!db||ro;
+}
+function openSup(id){curSup=id;location.hash='suppliers';$('supHome').hidden=true;$('supView').hidden=false;
+  const s=sups.find(x=>x.id===id);if(!s)return;
+  $('rKind').value=s.docKind||'عرض السعر';$('rDocNo').value=s.docNo||'';$('rDocDate').value=s.docDate||'';
+  if(!$('rDate').value)$('rDate').value=today();
+  renderSup();}
+$('supList').addEventListener('click',e=>{const b=e.target.closest('[data-sup]');if(b)openSup(b.dataset.sup)});
+$('supBack').addEventListener('click',()=>{curSup=null;$('supHome').hidden=false;$('supView').hidden=true;renderSupHome()});
+function renderSup(){
+  if(!curSup)return;const s=sups.find(x=>x.id===curSup);if(!s)return;
+  const its=supItems.filter(i=>i.sup===curSup).sort((a,b)=>a.no-b.no);
+  const recs=receipts.filter(r=>r.sup===curSup).sort((a,b)=>Number(b.no)-Number(a.no));const live=recs.filter(r=>!r.cancelled);
+  $('sName').textContent=s.name;$('sMeta').textContent=`${s.contract||''} · من ${formDate(s.start)} إلى ${formDate(s.end)}`;
+  const tot=its.reduce((a,i)=>a+i.qty*i.price,0)*VAT,dv=its.reduce((a,i)=>a+delivered(curSup,i.no)*i.price,0)*VAT;
+  $('sk1').textContent=money(tot);$('sk2').textContent=money(dv);$('sk3').textContent=money(tot-dv);$('sk4').textContent=(tot?dv/tot*100:0).toFixed(1)+'%';$('sk5').textContent=fmt(live.length);
+  // months
+  const ms=[];if(s.start){let d=new Date(s.start+'T00:00:00');const end=new Date(s.end+'T00:00:00');while(d<=end){ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+  const mv=ms.map(k=>live.filter(r=>String(r.date).startsWith(k)).reduce((a,r)=>a+(r.lines||[]).reduce((b,l)=>b+l.qty*l.price,0),0)*VAT);const mx=Math.max(1,...mv);
+  $('sMonths').innerHTML=ms.map((k,i)=>`<div class="mcol"><span class="bv">${mv[i]?Math.round(mv[i]).toLocaleString('en-US'):''}</span><div class="bt" style="height:${(mv[i]/mx*100).toFixed(1)}%"></div><span class="bl">${esc(new Date(k+'-01T00:00:00').toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{month:'short'}))}<br>${k.slice(2,4)}</span></div>`).join('');
+  const top=its.map(i=>({i,d:delivered(curSup,i.no)})).filter(x=>x.d>0).sort((a,b)=>b.d/b.i.qty-a.d/a.i.qty).slice(0,8);
+  chart($('sTop'),top.map(x=>({l:x.i.name,v:x.d/x.i.qty*100,t:(x.d/x.i.qty*100).toFixed(0)+'% ('+fmt(x.d)+' '+x.i.unit+')'})),'');$('sTopE').hidden=top.length>0;
+  // receipt form
+  if(!$('rNo').dataset.touched)$('rNo').value=pad(nextRNo());
+  $('rRecv').textContent=RECV_NAME;$('rHead').textContent=RHEAD_NAME;
+  const q=$('sq').value.trim().toLowerCase();
+  const tb=$('supTb');const act=document.activeElement;const keepFocus=act&&tb.contains(act)?act.id:null;
+  tb.innerHTML=its.filter(i=>!q||i.name.toLowerCase().includes(q)).map(i=>{const d=delivered(curSup,i.no),rem=i.qty-d,v=rqty[i.no]||'';const over=v&&Number(v)>rem;
+    return `<tr class="${v?'has':''}"><td class="n">${i.no}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n">${fmt(i.qty)}</td><td class="n">${fmt(d)}</td><td class="n"><b>${fmt(rem)}</b></td><td class="n">${(d/i.qty*100).toFixed(0)}%</td><td class="n"><input id="rq-${i.no}" data-no="${i.no}" type="number" min="0" step="any" inputmode="decimal" value="${esc(v)}" aria-label="الكمية الموردة ${esc(i.name)}" ${ro?'disabled':''}>${over?'<span class="over">أكثر من المتبقي</span>':''}</td></tr>`}).join('');
+  if(keepFocus&&$(keepFocus)){const el=$(keepFocus);el.focus();const L=el.value.length;try{el.setSelectionRange(L,L)}catch(e){}}
+  updSum(its);
+  // receipts list
+  $('recTb').innerHTML=recs.map(r=>`<tr class="${r.cancelled?'cx':''}"><td><b>${esc(pad(r.no))}</b>${r.cancelled?' <span class="stat" style="color:var(--err)">ملغي</span>':''}</td><td>${esc(formDate(r.date))}</td><td class="items">${(r.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)}`).join('<br>')}</td><td class="n">${money((r.lines||[]).reduce((a,l)=>a+l.qty*l.price,0)*VAT)}</td><td>${r.cancelled?'':`<button class="ghost" data-rdl="${esc(r.id)}">تنزيل المحضر</button><button class="ghost" data-rcx="${esc(r.id)}">إلغاء</button>`}</td></tr>`).join('');
+  $('recE').hidden=recs.length>0;
+}
+function updSum(its){its=its||supItems.filter(i=>i.sup===curSup);const sel=its.filter(i=>Number(rqty[i.no])>0);const v=sel.reduce((a,i)=>a+Number(rqty[i.no])*i.price,0)*VAT;
+  $('rSum').textContent=sel.length?`في المحضر: ${fmt(sel.length)} بند · ${money(v)} ريال شامل الضريبة`:'اكتب الكمية الموردة جنب كل بند';}
+$('supTb').addEventListener('input',e=>{const t=e.target;if(!t.dataset.no)return;const n=Number(t.dataset.no);if(t.value===''||Number(t.value)<=0)delete rqty[n];else rqty[n]=t.value;t.closest('tr').classList.toggle('has',!!rqty[n]);
+  const it=supItems.find(i=>i.sup===curSup&&i.no===n);const rem=it?it.qty-delivered(curSup,n):0;let w=t.parentElement.querySelector('.over');
+  if(rqty[n]&&Number(rqty[n])>rem){if(!w){w=document.createElement('span');w.className='over';w.textContent='أكثر من المتبقي';t.after(w)}}else if(w)w.remove();
+  updSum()});
+$('sq').addEventListener('input',renderSup);
+$('rNo').addEventListener('input',()=>{$('rNo').dataset.touched='1'});
+$('rClear').addEventListener('click',()=>{for(const k in rqty)delete rqty[k];renderSup()});
+let rbusy=false;
+$('rCommit').addEventListener('click',async()=>{
+  const m=$('rMsg');m.className='msg err';if(rbusy||ro||!db||!curSup)return;
+  const its=supItems.filter(i=>i.sup===curSup);
+  const lines=its.filter(i=>Number(rqty[i.no])>0).sort((a,b)=>a.no-b.no).map(i=>({no:i.no,name:i.name,unit:i.unit,qty:Number(rqty[i.no]),price:i.price}));
+  if(!lines.length){m.textContent='اكتب الكمية الموردة لبند واحد على الأقل.';return}
+  const over=lines.filter(l=>{const i=its.find(x=>x.no===l.no);return l.qty>i.qty-delivered(curSup,l.no)});
+  if(over.length){m.textContent='الكمية أكثر من المتبقي في العقد: '+over.map(l=>l.name).join('، ');return}
+  const no=Number($('rNo').value);if(!(no>0)){m.textContent='اكتب رقم المحضر.';return}
+  if(receipts.some(r=>Number(r.no)===no&&!r.cancelled)){m.textContent='رقم المحضر '+pad(no)+' مستخدم من قبل.';return}
+  const date=$('rDate').value||today();
+  const doc={no,sup:curSup,date,lines,recv:RECV_NAME,head:RHEAD_NAME,docKind:$('rKind').value.trim(),docNo:$('rDocNo').value.trim(),docDate:$('rDocDate').value,at:Date.now(),cancelled:false};
+  rbusy=true;$('rCommit').disabled=true;m.className='msg ok';m.textContent='جاري الحفظ…';
+  try{
+    await db.runTransaction(async tx=>{const ref=db.doc('receipts/r'+pad(no));const c=await tx.get(ref);if(c.exists)throw {code:'dup'};tx.set(ref,doc);tx.set(db.doc('meta/rcounter'),{last:Math.max(no,nextRNo()-1)})});
+    db.doc('suppliers/'+curSup).update({docKind:doc.docKind,docNo:doc.docNo,docDate:doc.docDate}).catch(()=>{});
+  }catch(e){rbusy=false;$('rCommit').disabled=false;m.className='msg err';m.textContent=e&&e.code==='dup'?'رقم المحضر مستخدم من قبل.':'ما انحفظ المحضر. حاول مرة ثانية.';return}
+  for(const k in rqty)delete rqty[k];delete $('rNo').dataset.touched;
+  m.className='msg ok';m.textContent=`انحفظ محضر الاستلام رقم ${pad(no)}.`;rbusy=false;$('rCommit').disabled=false;
+  renderSup();await dlReceipt(doc,m);
+});
+let recBuf=null;
+async function dlReceipt(r,m){
+  try{
+    if(!recBuf){const x=await fetch('receipt.docx');if(!x.ok)throw 0;recBuf=await x.arrayBuffer()}
+    const zip=await JSZip.loadAsync(recBuf);let x=await zip.file('word/document.xml').async('string');
+    const row=(x.match(/<w:tr>(?:(?!<w:tr>).)*?\{\{ri\}\}.*?<\/w:tr>/s)||x.match(/<w:tr[ >](?:(?!<w:tr[ >]).)*?\{\{ri\}\}.*?<\/w:tr>/s)||[])[0];if(!row)throw 0;
+    let tot=0;
+    const rows=(r.lines||[]).map((l,i)=>{const p=splitSR(l.price),t=splitSR(l.qty*l.price);tot+=Math.round(l.qty*l.price*100);return {ri:i+1,rc:l.no,rn:l.name,ru:l.unit,rq:fmt(l.qty),ph:p.h,pr:p.r,th:t.h,tr:t.r,rm:''}});
+    x=x.replace(row,rows.map(o=>row.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(o[k]??''))).join(''));
+    const tr=Math.floor(tot/100),th=tot%100;
+    const words='فقط '+tafqit(tr)+' ريال'+(th?' و'+tafqit(th)+' هللة':'');
+    const s=sups.find(z=>z.id===r.sup)||{};const dd=r.docDate?r.docDate.split('-'):['','',''];
+    const V={SN:pad(r.no),DT:formDate(r.date),SUP:s.name||'',DKIND:r.docKind||'عرض السعر',DN:r.docNo||'',DDD:dd[2]||'',DMM:dd[1]||'',DYY:dd[0]||'',
+      TW:words,TH:String(th).padStart(2,'0'),TR:String(tr),RN:r.recv||RECV_NAME,TN:'',HN:r.head||RHEAD_NAME,SR:formDate(r.date),ST:'',SH:formDate(r.date)};
+    x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(V[k]??''));
+    zip.file('word/document.xml',x);
+    const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`محضر استلام ${pad(r.no)} ${r.date}.docx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  }catch(e){m.className='msg err';m.textContent='انحفظ المحضر بس ما قدرت أجهّز ملف Word. نزّله من قائمة المحاضر تحت.'}
+}
+let rarmed=null;
+$('recTb').addEventListener('click',async e=>{
+  const d=e.target.closest('button[data-rdl]');if(d){const r=receipts.find(x=>x.id===d.dataset.rdl);if(r)dlReceipt(r,$('recMsg'));return}
+  const c=e.target.closest('button[data-rcx]');if(!c||!db||ro)return;
+  if(rarmed!==c){if(rarmed&&rarmed.isConnected)rarmed.textContent='إلغاء';rarmed=c;c.textContent='تأكيد الإلغاء؟';return}
+  c.disabled=true;rarmed=null;try{await db.doc('receipts/'+c.dataset.rcx).update({cancelled:true,cancelledAt:Date.now()})}catch(err){c.disabled=false;c.textContent='ما انلغى'}
+});
+$('supSeedB').addEventListener('click',async()=>{
+  const m=$('supSeedM');if(!db||sups.length)return;$('supSeedB').disabled=true;m.className='msg ok';m.textContent='جاري الاستيراد…';
+  try{const j=await (await fetch('mhcc.json')).json();const b=db.batch();b.set(db.doc('suppliers/'+j.supplier.id),j.supplier);
+    j.items.forEach(i=>b.set(db.doc('supItems/'+i.sup+'-'+String(i.no).padStart(2,'0')),i));await b.commit();m.textContent='تم استيراد '+j.items.length+' بند.'}
+  catch(err){m.className='msg err';m.textContent='ما تم الاستيراد. حاول مرة ثانية.';$('supSeedB').disabled=false}
+});
+function renderSupAll(){renderSupHome();if(curSup)renderSup()}
+
 /* ---------- signers UI ---------- */
 $('vHead').innerHTML='<option value="">— اختر —</option>'+Object.keys(HEADS).map(h=>`<option>${esc(h)}</option>`).join('');
 $('emps').innerHTML=[...new Set(Object.values(HEADS).flat())].sort((a,b)=>a.localeCompare(b,'ar')).map(n=>`<option value="${esc(n)}">`).join('');
@@ -585,6 +778,9 @@ auth.onAuthStateChanged(u=>{
     $('state').innerHTML='';$('state').append(`${fmt(items.length)} صنف · آخر تحديث ${new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})}`);if(ro){const b=document.createElement('span');b.className='role';b.textContent='عرض فقط';$('state').append(b)}renderAll()},
     err=>{$('state').textContent='تعذّر تحميل الأصناف. تأكد إن حسابك له صلاحية.'}));
   unsubs.push(db.collection('vouchers').onSnapshot(s=>{gotV=true;vouchers=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{}));
+  unsubs.push(db.collection('suppliers').onSnapshot(s=>{gotS=true;sups=s.docs.map(d=>({id:d.id,...d.data()}));renderSupAll()},()=>{}));
+  unsubs.push(db.collection('supItems').onSnapshot(s=>{supItems=s.docs.map(d=>({id:d.id,...d.data()}));renderSupAll()},()=>{}));
+  unsubs.push(db.collection('receipts').onSnapshot(s=>{receipts=s.docs.map(d=>({id:d.id,...d.data()}));renderSupAll()},()=>{}));
 });
 $('seedB').addEventListener('click',async()=>{
   const m=$('seedM');if(!db||items.length)return;$('seedB').disabled=true;m.className='msg ok';m.textContent='جاري الاستيراد…';
