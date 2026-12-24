@@ -724,7 +724,8 @@ function chart(el,rows,cls){const mx=Math.max(1,...rows.map(r=>r.v));
 const scopeName=k=>k==='all'?'كل المستودعات':sName(k);
 const scopeQty=(it,k)=>k==='all'?total(it):left(it,k);
 function exportRows(){
-  return CATS.flatMap(c=>items.filter(it=>catOf(it)===c)).map((it,i)=>({it,i:i+1,cat:catOf(it),used:STORES.reduce((a,[s])=>a+(IM[it.code+'|'+s]||0),0),cur:STORES.map(([s])=>left(it,s)),tot:total(it)}));
+  const cn=it=>Number(String(it.code).split('-')[1])||0;
+  return [...items].sort((a,b)=>cn(a)-cn(b)||String(a.code).localeCompare(String(b.code))).map((it,i)=>({it,i:i+1,cat:catOf(it),used:STORES.reduce((a,[s])=>a+(IM[it.code+'|'+s]||0),0),cur:STORES.map(([s])=>left(it,s)),tot:total(it)}));
 }
 $('expXlsx').addEventListener('click',()=>{
   const m=$('expMsg');
