@@ -72,6 +72,7 @@ body>main,body>header{position:relative;z-index:1}
     <a href="#stock" data-v="stock">المخزون والصرف</a>
     <a href="#grn" data-v="grn">إضافة للمخزون</a>
     <a href="#vouchers" data-v="vouchers">سندات الصرف <i id="nVc"></i></a>
+    <a href="#returns" data-v="returns">مستندات الإرجاع</a>
     <a href="#cards" data-v="cards">بطاقة الأصناف <i>تجريبي</i></a>
     <h4>الموردين</h4>
     <a href="#suppliers" data-v="suppliers">متابعة التوريد</a>
@@ -451,6 +452,14 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
 .cst{font-size:12.5px;border-radius:999px;padding:2px 10px;background:#fff3cd;color:#8a6116}.cst.ok{background:#E6EDDF;color:#2A4B19}
 @media(max-width:700px){#cTb input,#cTb input.nt{width:100%}}
 </style>
+<main id="v-returns" class="band" style="padding-top:20px" hidden><div class="wrap">
+<section class="panel">
+  <h2>مستندات الإرجاع <span class="mute" style="font-size:14px;font-weight:400">نموذج 9 · لعمل إرجاع جديد افتح سندات الصرف واضغط "إرجاع" جنب السند</span></h2>
+  <div class="tools"><input id="tq" type="search" placeholder="ابحث برقم المستند أو السند أو الاسم أو الصنف" aria-label="بحث في مستندات الإرجاع"></div>
+  <div class="scroll"><table class="stack vt"><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>سند الصرف</th><th>السبب</th><th>الأصناف</th><th></th></tr></thead><tbody id="tlTb"></tbody></table></div>
+  <p class="mute" id="tlE" hidden>ما فيه مستندات إرجاع للحين.</p><p class="msg" id="tlMsg"></p>
+</section>
+</div></main>
 <main id="v-cards" class="band" style="padding-top:20px" hidden><div class="wrap">
   <div class="sup-head"><div><h2 style="margin:0">بطاقة الأصناف <span class="beta">تجريبي</span></h2><p class="mute" style="margin:4px 0 0;font-size:14px">كل صنف وبيانات أمر الشراء حقه: رقم المستند (أمر الشراء في اعتماد)، وتاريخه، والكمية.</p></div>
     <div class="row2" style="margin:0;align-items:center"><label class="mute" style="font-size:13px;display:grid;gap:2px">المستودع في البطاقة<select id="kStore" style="width:auto"><option value="all">كل المستودعات</option><option value="b1">المخزون الرئيسي</option><option value="b2">المستودع الفرعي (الدور الثالث)</option><option value="b3">مستودع قاعة الاجتماع</option></select></label></div></div>
@@ -474,7 +483,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
   <div class="gbar">
     <label>رقم المستند<input id="tNo" inputmode="numeric"></label>
     <label>تاريخ الإرجاع<input id="tDate" type="date"></label>
-    <label class="w2">المسؤول في الجهة المرجعة<input id="tWho"></label>
+    <label class="w2">المسؤول في الجهة المرجعة (مدير المستلم)<input id="tWho" list="heads"></label><datalist id="heads"></datalist>
   </div>
   <fieldset class="rsn"><legend>سبب الإرجاع</legend>
     <label><input type="radio" name="tR" value="end" checked> انتهاء الغرض</label>
@@ -488,11 +497,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
   <div class="row2" style="margin-top:12px;align-items:center"><button id="tCommit">اعتمد الإرجاع وجهّز النموذج</button><button class="ghost" id="tClose" type="button">إغلاق</button></div>
   <p class="msg" id="tMsg"></p>
 </section>
-<section class="panel" style="margin-top:16px">
-  <h2>مستندات الإرجاع <span class="mute" style="font-size:14px;font-weight:400">نموذج 9</span></h2>
-  <div class="scroll"><table class="stack vt"><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>سند الصرف</th><th>السبب</th><th>الأصناف</th><th></th></tr></thead><tbody id="tlTb"></tbody></table></div>
-  <p class="mute" id="tlE" hidden>ما فيه مستندات إرجاع للحين.</p><p class="msg" id="tlMsg"></p>
-</section>
+
 </div></main>
 <style>.rsn{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;gap:18px;flex-wrap:wrap;margin:0}.rsn legend{font-weight:700;color:var(--brown);font-size:14px;padding:0 6px}.rsn label{display:flex;gap:6px;align-items:center;min-height:36px}.rsn input[type=radio]{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--brand);box-shadow:none}#tTb input{width:110px;min-height:38px;padding:4px 8px}</style>
 
@@ -555,10 +560,10 @@ const nextNo=()=>vouchers.reduce((a,v)=>Math.max(a,Number(v.no||0)),0)+1;
 const inCart=(code,s)=>lines.filter(l=>l.code===code&&(!s||l.store===s)).reduce((a,l)=>a+Number(l.qty||0),0);
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','grn','count','dashboard','vouchers','suppliers','receipts','cards'].includes(v)?v:'stock';
-  for(const n of ['stock','grn','count','dashboard','vouchers','suppliers','receipts','cards'])$('v-'+n).hidden=n!==ok;
+function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','grn','count','dashboard','vouchers','returns','suppliers','receipts','cards'].includes(v)?v:'stock';
+  for(const n of ['stock','grn','count','dashboard','vouchers','returns','suppliers','receipts','cards'])$('v-'+n).hidden=n!==ok;
   document.querySelectorAll('#side nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  const PG={stock:'المخزون والصرف',grn:'إضافة للمخزون',receipts:'محاضر الاستلام',count:'الجرد والتصدير',vouchers:'سندات الصرف',cards:'بطاقة الأصناف',suppliers:'متابعة الموردين',dashboard:'لوحة المتابعة'};
+  const PG={stock:'المخزون والصرف',grn:'إضافة للمخزون',receipts:'محاضر الاستلام',count:'الجرد والتصدير',returns:'مستندات الإرجاع',vouchers:'سندات الصرف',cards:'بطاقة الأصناف',suppliers:'متابعة الموردين',dashboard:'لوحة المتابعة'};
   $('pgT').textContent=PG[ok];document.title=PG[ok]+' | إدارة المخزون والمستودعات'}
 addEventListener('hashchange',route);route();
 $('todayP').textContent=new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -829,7 +834,7 @@ function ledger(it,sc){
   let bal=t0;
   const mv=[];for(const v of vouchers){if(v.cancelled)continue;for(const l of v.lines||[]){if(l.code!==it.code)continue;if(sc!=='all'&&l.store!==sc)continue;mv.push({date:v.date,k:1,no:Number(v.no),qty:Number(l.qty),to:v.recipient})}}
   for(const g of grns){if(g.cancelled)continue;if(sc!=='all'&&g.store!==sc)continue;for(const l of g.lines||[]){if(l.code!==it.code)continue;mv.push({date:g.date,k:0,no:Number(g.no),qty:Number(l.qty),sup:g.sup||'',price:l.price})}}
-  for(const r of rets){if(r.cancelled||!usableR(r))continue;for(const l of r.lines||[]){if(l.code!==it.code)continue;if(sc!=='all'&&l.store!==sc)continue;mv.push({date:r.date,k:0.5,no:Number(r.no),qty:Number(l.qty),ret:r.who||''})}}
+  for(const r of rets){if(r.cancelled||!usableR(r))continue;for(const l of r.lines||[]){if(l.code!==it.code)continue;if(sc!=='all'&&l.store!==sc)continue;mv.push({date:r.date,k:0.5,no:Number(r.no),qty:Number(l.qty),ret:r.recipient||r.who||''})}}
   for(const c of counts){if(c.status!=='settled')continue;if(sc!=='all'&&c.store!==sc)continue;for(const l of c.lines||[]){if(l.code!==it.code||l.actual===''||l.actual==null)continue;const d=Number(l.actual)-Number(l.book);if(!d)continue;mv.push({date:c.settledDate||c.date,k:2,no:Number(c.no),adj:d})}}
   mv.sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.k-b.k||a.no-b.no);
   for(const m of mv){if(m.k===0.5){bal+=m.qty;rows.push({d:m.date,n:'إرجاع '+pad(m.no),i:m.qty,s:'مرتجع'+(m.ret?' من '+m.ret:''),b:bal});continue}
@@ -1119,11 +1124,13 @@ function tReasonHint(){const r=(document.querySelector('input[name=tR]:checked')
 document.querySelectorAll('input[name=tR]').forEach(x=>x.addEventListener('change',tReasonHint));
 function openRet(id){const v=vouchers.find(x=>x.id===id);if(!v)return;curRetV=v;
   $('retBox').hidden=false;$('retT').textContent='مستند إرجاع على سند الصرف رقم '+pad(v.no);
-  $('tNo').value=pad(nextTNo());$('tDate').value=today();$('tWho').value=v.recipient||'';$('tMsg').textContent='';
+  $('tNo').value=pad(nextTNo());$('tDate').value=today();$('tWho').value=v.head||headFor(v.recipient)||'';$('tMsg').textContent='';
   const lastA=[...rets].sort((a,b)=>(b.at||0)-(a.at||0)).find(r=>r.an);$('tA').value=lastA?lastA.an:'';
   $('tTb').innerHTML=(v.lines||[]).map((l,i)=>{const done=retQty(v.id,l.code,l.store),rem=Number(l.qty)-done;
     return `<tr><td><span class="code">${esc(l.code)}</span></td><td>${esc(l.name)}</td><td>${esc(l.unit)}</td><td>${esc(sName(l.store))}</td><td class="n">${fmt(l.qty)}</td><td class="n">${fmt(done)}</td><td class="n"><input id="tq-${i}" data-ti="${i}" type="number" min="0" max="${rem}" step="any" inputmode="decimal" ${rem<=0?'disabled placeholder="انرجع كامل"':''} aria-label="الكمية المرجعة"></td></tr>`}).join('');
   tReasonHint();$('retBox').scrollIntoView({behavior:'smooth',block:'start'})}
+$('tq').addEventListener('input',renderRets);
+function doc0who(){return $('tWho').value.trim()}
 $('tClose').addEventListener('click',()=>{$('retBox').hidden=true;curRetV=null});
 $('tCommit').addEventListener('click',async()=>{
   const m=$('tMsg');m.className='msg err';if(tbusy||!curRetV)return;if(!db||ro){m.textContent='ما تقدر تحفظ بهذا الحساب.';return}
@@ -1132,20 +1139,23 @@ $('tCommit').addEventListener('click',async()=>{
     const rem=Number(l.qty)-retQty(v.id,l.code,l.store);if(q>rem){m.textContent=`${l.name}: أكثر كمية ممكن ترجع ${fmt(rem)}.`;return}
     ls.push({code:l.code,name:l.name,unit:l.unit,store:l.store,qty:q})}
   if(!ls.length){m.textContent='اكتب الكمية المرجعة لصنف واحد على الأقل.';return}
-  if(ls.length>15){m.textContent='المستند يتسع لـ 15 صنف.';return}
+  if(ls.length>5){m.textContent='مستند الإرجاع يتسع لـ 5 أصناف. سوّ مستند ثاني للباقي.';return}
+  if(!doc0who()){m.textContent='اكتب المسؤول في الجهة المرجعة.';$('tWho').focus();return}
   const no=Number($('tNo').value);if(!(no>0)){m.textContent='اكتب رقم المستند.';return}
   if(rets.some(r=>Number(r.no)===no&&!r.cancelled)){m.textContent='رقم المستند '+pad(no)+' مستخدم من قبل.';return}
-  const doc={no,date:$('tDate').value||today(),vid:v.id,vno:Number(v.no),who:$('tWho').value.trim()||v.recipient||'',reason,lines:ls,km:CUSTODIAN,mm:STORE_MGR,an:$('tA').value.trim(),at:Date.now(),cancelled:false};
+  const doc={no,date:$('tDate').value||today(),vid:v.id,vno:Number(v.no),who:$('tWho').value.trim(),recipient:v.recipient||'',reason,lines:ls,km:CUSTODIAN,mm:STORE_MGR,an:$('tA').value.trim(),at:Date.now(),cancelled:false};
   tbusy=true;$('tCommit').disabled=true;m.className='msg ok';m.textContent='جاري الحفظ…';
   try{await db.runTransaction(async tx=>{const ref=db.doc('returns/t'+pad(no));const c=await tx.get(ref);if(c.exists)throw {code:'dup'};tx.set(ref,doc);tx.set(db.doc('meta/tcounter'),{last:Math.max(no,nextTNo()-1)})})}
   catch(e){tbusy=false;$('tCommit').disabled=false;m.className='msg err';m.textContent=e&&e.code==='dup'?'رقم المستند مستخدم من قبل.':'ما انحفظ الإرجاع. حاول مرة ثانية.';return}
   tbusy=false;$('tCommit').disabled=false;$('retBox').hidden=true;curRetV=null;
+  location.hash='returns';
   const tm=$('tlMsg');tm.className='msg ok';tm.textContent=`انحفظ مستند الإرجاع رقم ${pad(no)}`+(usableR(doc)?'، ورجعت الكميات للمستودع.':'، وتسجلت الكميات رجيع.');
   await dlRet(doc,tm);
 });
 function renderRets(){
-  const rs=[...rets].sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.no)-Number(a.no));
-  $('tlTb').innerHTML=rs.map(r=>`<tr class="${r.cancelled?'cx':''}"><td><b>${esc(pad(r.no))}</b>${r.cancelled?' <span class="stat" style="color:var(--err)">ملغي</span>':''}</td><td>${esc(formDate(r.date))}</td><td>${esc(pad(r.vno))}<div class="mute" style="font-size:13px">${esc(r.who||'')}</div></td><td>${esc(RREASONS[r.reason]||'')}${usableR(r)?'':'<div class="mute" style="font-size:12.5px">رجيع</div>'}</td><td class="items">${(r.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${r.cancelled?'':`<button class="ghost" data-tdl="${esc(r.id)}">تنزيل المستند</button>${ro?'':`<button class="ghost" data-tcx="${esc(r.id)}">إلغاء</button>`}`}</td></tr>`).join('');
+  const q=$('tq').value.trim().toLowerCase();
+  const rs=[...rets].sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.no)-Number(a.no)).filter(r=>!q||pad(r.no).includes(q)||pad(r.vno).includes(q)||String(r.recipient||'').toLowerCase().includes(q)||String(r.who||'').toLowerCase().includes(q)||(r.lines||[]).some(l=>String(l.name).toLowerCase().includes(q)||String(l.code).toLowerCase().includes(q)));
+  $('tlTb').innerHTML=rs.map(r=>`<tr class="${r.cancelled?'cx':''}"><td><b>${esc(pad(r.no))}</b>${r.cancelled?' <span class="stat" style="color:var(--err)">ملغي</span>':''}</td><td>${esc(formDate(r.date))}</td><td>${esc(pad(r.vno))}<div class="mute" style="font-size:13px">${esc(r.recipient||'')}${r.who?' · '+esc(r.who):''}</div></td><td>${esc(RREASONS[r.reason]||'')}${usableR(r)?'':'<div class="mute" style="font-size:12.5px">رجيع</div>'}</td><td class="items">${(r.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${r.cancelled?'':`<button class="ghost" data-tdl="${esc(r.id)}">تنزيل المستند</button>${ro?'':`<button class="ghost" data-tcx="${esc(r.id)}">إلغاء</button>`}`}</td></tr>`).join('');
   $('tlE').hidden=rs.length>0;
 }
 let tarmed=null;
@@ -1164,7 +1174,7 @@ async function dlRet(r,m){
     const zip=await JSZip.loadAsync(retBuf);let x=await zip.file('word/document.xml').async('string');
     const dd=formDate(r.date),V={SN:pad(r.no),DT:dd,PG:'1',R1:r.reason==='end'?'√':'',R2:r.reason==='surplus'?'√':'',R3:r.reason==='invalid'?'√':'',R4:r.reason==='damaged'?'√':'',
       RN:r.who||'',SR:dd,KN:r.km||CUSTODIAN,SK:dd,MN:r.mm||STORE_MGR,SM:dd,CN:'',SC:'',AN:r.an||''};
-    (r.lines||[]).slice(0,15).forEach((l,i)=>{const k=i+1;Object.assign(V,{['c'+k]:l.code,['n'+k]:l.name,['u'+k]:l.unit,['q'+k]:fmt(l.qty),['m'+k]:'سند صرف '+pad(r.vno)})});
+    (r.lines||[]).slice(0,5).forEach((l,i)=>{const k=i+1;Object.assign(V,{['c'+k]:l.code,['n'+k]:l.name,['u'+k]:l.unit,['q'+k]:fmt(l.qty),['m'+k]:'سند صرف '+pad(r.vno)})});
     x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(V[k]??''));
     zip.file('word/document.xml',x);
     const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
@@ -1240,6 +1250,7 @@ $('clTb').addEventListener('click',e=>{const o=e.target.closest('button[data-cop
 
 /* ---------- signers UI ---------- */
 $('vHead').innerHTML='<option value="">— اختر —</option>'+Object.keys(HEADS).map(h=>`<option>${esc(h)}</option>`).join('');
+$('heads').innerHTML=Object.keys(HEADS).map(h=>`<option value="${esc(h)}">`).join('');
 $('emps').innerHTML=[...new Set(Object.values(HEADS).flat())].sort((a,b)=>a.localeCompare(b,'ar')).map(n=>`<option value="${esc(n)}">`).join('');
 $('sigW').textContent=STORE_MGR;$('sigK').textContent=CUSTODIAN;
 let headManual=false;
