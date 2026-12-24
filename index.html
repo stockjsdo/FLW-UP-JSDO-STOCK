@@ -54,6 +54,8 @@ body>main,body>header{position:relative;z-index:1}
 #top p{margin:2px 0 0;font-size:13.5px;color:#7A6E5E}
 #top .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #top .pill{font-size:12.5px;border-radius:999px;padding:3px 12px;background:#2A4B19;color:#F6EDD0;display:inline-flex;align-items:center;gap:6px}
+#top .hbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 20px;border-radius:999px;background:#4B2E16;color:#F6EDD0;font-weight:700;text-decoration:none;border:1px solid #4B2E16}
+#top .hbtn:hover{background:#2A4B19;border-color:#2A4B19}
 #top .pill .role{background:#F6EDD0;color:#4B2E16;border-radius:999px;padding:0 8px;font-size:11.5px}
 #newV{font-size:14px}
 @media(max-width:900px){
@@ -71,7 +73,6 @@ body>main,body>header{position:relative;z-index:1}
     <a href="#grn" data-v="grn">إضافة للمخزون</a>
     <a href="#vouchers" data-v="vouchers">سندات الصرف <i id="nVc"></i></a>
     <a href="#cards" data-v="cards">بطاقة الأصناف <i>تجريبي</i></a>
-    <a href="#dashboard" data-go="expForm">الجرد والتصدير</a>
     <h4>الموردين</h4>
     <a href="#suppliers" data-v="suppliers">متابعة التوريد</a>
     <a href="#suppliers" data-go="supList">محاضر الاستلام</a>
@@ -83,6 +84,7 @@ body>main,body>header{position:relative;z-index:1}
 <header id="top" class="band">
   <div><h1><img class="chev" src="brand/chev-g.svg" alt=""><span id="pgT">المخزون والصرف</span></h1><p>إدارة المخزون والمستودعات · المكتب الاستراتيجي لتطوير منطقة الجوف</p>
   <div class="meta"><span class="pill" id="state">جاري تحميل البيانات…</span><span class="pill" id="todayP"></span></div></div>
+  <a class="hbtn" id="jardB" href="#dashboard">الجرد والتصدير</a>
 </header>
 
 <style>
@@ -496,6 +498,7 @@ function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','g
   const PG={stock:'المخزون والصرف',grn:'إضافة للمخزون',vouchers:'سندات الصرف',cards:'بطاقة الأصناف',suppliers:'متابعة الموردين',dashboard:'لوحة المتابعة'};
   $('pgT').textContent=PG[ok];document.title=PG[ok]+' | إدارة المخزون والمستودعات'}
 addEventListener('hashchange',route);route();
+$('jardB').addEventListener('click',()=>setTimeout(()=>{const e=$('expForm');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},80));
 $('todayP').textContent=new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 document.querySelectorAll('#side a[data-go]').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>{const e=$(a.dataset.go);if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},80)));
 
