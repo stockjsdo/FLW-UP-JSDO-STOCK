@@ -784,7 +784,7 @@ $('doneDl').addEventListener('click',()=>lastDoc&&download(lastDoc,$('vMsg')));
 $('vName').addEventListener('input',()=>{$('done').hidden=true});
 
 /* ---------- Word form ---------- */
-const xe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const xe=s=>String(s??'').replace(/\u2066/g,'\u202A').replace(/\u2069/g,'\u202C').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 let tplBuf=null;
 async function buildDocx(v){
   if(!window.JSZip)throw new Error('lib');
