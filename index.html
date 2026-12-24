@@ -424,6 +424,15 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
     <div><h2 style="margin:0">استمارة الجرد وتصدير المخزون</h2><p class="mute" style="margin:2px 0 0;font-size:14px">الرصيد القيدي = الكمية الحالية حتى تاريخ اليوم <b id="expDate"></b></p></div>
     <div class="row2" style="margin:0;align-items:center"><select id="expScope" aria-label="المستودع" style="width:auto" disabled><option value="b1" selected>المخزون الرئيسي</option></select><select id="expType" aria-label="نوع الجرد" style="width:auto"><option>دوري</option><option>سنوي</option><option>مفاجئ</option><option>تسليم واستلام</option><option value="">بدون</option></select><button id="expForm">استمارة الجرد (Word)</button><button class="ghost" id="expXlsx">تصدير Excel</button></div>
     <p class="hint" style="flex-basis:100%;margin:0;font-size:13.5px;color:#8a6116;background:#fffbea;border:1px solid #f0d48a;border-radius:8px;padding:6px 12px">الجرد ونماذج الجرد للمخزون الرئيسي فقط، والحساب يكون عليه تلقائيًا.</p>
+    <div id="expAsk" hidden style="flex-basis:100%;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px">
+      <b style="color:var(--brown)">كيف تبي تعبي "الموجود الفعلي" في الاستمارة؟</b>
+      <div class="row2" style="margin:8px 0 0;align-items:center;flex-wrap:wrap">
+        <button type="button" id="expManual">يدوي</button>
+        <button type="button" class="ghost" id="expAuto">تلقائي</button>
+        <button type="button" class="ghost" id="expAskX">إلغاء</button>
+      </div>
+      <p class="mute" style="font-size:13px;margin:6px 0 0"><b>يدوي:</b> الفعلي من الجرد الفعلي اللي كتبته تحت، والأصناف اللي ما انعدت تبقى فاضية. <b>تلقائي:</b> الفعلي يساوي القيدي لكل الأصناف، والزيادة والنقص أصفار.</p>
+    </div>
     <p class="msg" id="expMsg" style="flex-basis:100%;margin:0"></p>
   </div>
   <section class="panel" id="cntBox">
@@ -748,7 +757,7 @@ $('expXlsx').addEventListener('click',()=>{
   }catch(e){m.className='msg err';m.textContent='ما قدرت أصدّر الملف. حدّث الصفحة وحاول مرة ثانية.'}
 });
 let jardBuf=null;
-async function jardDocx(sc,cl,date,type,m){
+async function jardDocx(sc,cl,date,type,m,auto){
   try{
     if(!window.JSZip)throw 0;
     if(!jardBuf){const r=await fetch('jard.docx',{cache:'no-store'});if(!r.ok)throw 0;jardBuf=await r.arrayBuffer()}
@@ -756,7 +765,8 @@ async function jardDocx(sc,cl,date,type,m){
     const d=date||today(),dd=formDate(d);
     const row=(x.match(/<w:tr>(?:(?!<w:tr>).)*?\{\{ri\}\}.*?<\/w:tr>/s)||[])[0];if(!row)throw 0;
     cl=cl||{};
-    const rows=exportRows().map(r=>{const c=cl[r.it.code]||{},has=c.actual!==''&&c.actual!=null,b=has&&c.book!=null?Number(c.book):scopeQty(r.it,sc),df=has?Number(c.actual)-b:0;
+    const rows=exportRows().map(r=>{if(auto){const b=scopeQty(r.it,sc);return {ri:r.i,rc:r.it.code,rn:r.it.name,ru:r.it.unit,rb:fmt(b),ra:fmt(b),rz:'0',rx:'0',rm:''}}
+      const c=cl[r.it.code]||{},has=c.actual!==''&&c.actual!=null,b=has&&c.book!=null?Number(c.book):scopeQty(r.it,sc),df=has?Number(c.actual)-b:0;
       return {ri:r.i,rc:r.it.code,rn:r.it.name,ru:r.it.unit,rb:fmt(b),ra:has?fmt(c.actual):'',rz:df>0?fmt(df):'',rx:df<0?fmt(-df):'',rm:c.note||''}});
     x=x.replace(row,rows.map(r=>row.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(r[k]??''))).join(''));
     x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe({D1:dd,D2:dd,JT:type??$('expType').value,NP:'',SK:CUSTODIAN,SM:STORE_MGR}[k]??''));
@@ -767,7 +777,10 @@ async function jardDocx(sc,cl,date,type,m){
     m.className='msg ok';m.textContent='تم تجهيز استمارة الجرد.';
   }catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز الاستمارة. حدّث الصفحة وحاول مرة ثانية.'}
 }
-$('expForm').addEventListener('click',()=>{const sc=$('expScope').value;jardDocx(sc,sc!=='all'&&cnt.store===sc?cnt.lines:{},today(),null,$('expMsg'))});
+$('expForm').addEventListener('click',()=>{$('expAsk').hidden=!$('expAsk').hidden;$('expMsg').textContent=''});
+$('expAskX').addEventListener('click',()=>{$('expAsk').hidden=true});
+$('expManual').addEventListener('click',()=>{$('expAsk').hidden=true;const sc=$('expScope').value;jardDocx(sc,sc!=='all'&&cnt.store===sc?cnt.lines:{},today(),null,$('expMsg'))});
+$('expAuto').addEventListener('click',()=>{$('expAsk').hidden=true;const sc=$('expScope').value;jardDocx(sc,null,today(),null,$('expMsg'),true)});
 function renderDash(){
   $('expDate').textContent=formDate(today());
   const st=items.map(it=>({it,s:status(it),t:total(it)}));
