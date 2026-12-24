@@ -422,7 +422,8 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
 <main id="v-count" class="band" style="padding-top:20px" hidden><div class="wrap">
   <div class="exp panel">
     <div><h2 style="margin:0">استمارة الجرد وتصدير المخزون</h2><p class="mute" style="margin:2px 0 0;font-size:14px">الرصيد القيدي = الكمية الحالية حتى تاريخ اليوم <b id="expDate"></b></p></div>
-    <div class="row2" style="margin:0;align-items:center"><select id="expScope" aria-label="المستودع" style="width:auto"><option value="all">كل المستودعات</option><option value="b1">المخزون الرئيسي</option><option value="b2">المستودع الفرعي (الدور الثالث)</option><option value="b3">مستودع قاعة الاجتماع</option></select><select id="expType" aria-label="نوع الجرد" style="width:auto"><option>دوري</option><option>سنوي</option><option>مفاجئ</option><option>تسليم واستلام</option><option value="">بدون</option></select><button id="expForm">استمارة الجرد (Word)</button><button class="ghost" id="expXlsx">تصدير Excel</button></div>
+    <div class="row2" style="margin:0;align-items:center"><select id="expScope" aria-label="المستودع" style="width:auto" disabled><option value="b1" selected>المخزون الرئيسي</option></select><select id="expType" aria-label="نوع الجرد" style="width:auto"><option>دوري</option><option>سنوي</option><option>مفاجئ</option><option>تسليم واستلام</option><option value="">بدون</option></select><button id="expForm">استمارة الجرد (Word)</button><button class="ghost" id="expXlsx">تصدير Excel</button></div>
+    <p class="hint" style="flex-basis:100%;margin:0;font-size:13.5px;color:#8a6116;background:#fffbea;border:1px solid #f0d48a;border-radius:8px;padding:6px 12px">الجرد ونماذج الجرد للمخزون الرئيسي فقط، والحساب يكون عليه تلقائيًا.</p>
     <p class="msg" id="expMsg" style="flex-basis:100%;margin:0"></p>
   </div>
   <section class="panel" id="cntBox">
@@ -1193,7 +1194,7 @@ function renderCount(){
   if(cnt.store!==sc&&sc!=='all')loadCount(sc);
   const on=sc!=='all';
   $('cHead').textContent=on?'· '+sName(sc)+(cnt.id?' · جرد رقم '+pad(cnt.no)+' (محفوظ)':' · جرد جديد'):'';
-  $('cHint').textContent=on?'اكتب الموجود الفعلي اللي عديته لكل صنف. الفرق ينحسب لحاله، والاستمارة تطلع معبّاة بالفعلي والقيدي والفرق.':'اختر مستودع من القائمة فوق عشان تبدأ الجرد الفعلي. الجرد يكون لكل مستودع لحاله.';
+  $('cHint').textContent='اكتب الموجود الفعلي اللي عديته في المخزون الرئيسي لكل صنف. الفرق ينحسب لحاله، والاستمارة تطلع معبّاة بالفعلي والقيدي والفرق.';
   for(const id of ['cSave','cSettle','cNew'])$(id).disabled=!on||ro;
   if(!on){$('cTb').innerHTML='';$('cSum').textContent='';renderCList();return}
   const q=$('cq').value.trim().toLowerCase(),f=$('cf').value;
