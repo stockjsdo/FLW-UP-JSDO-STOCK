@@ -75,7 +75,7 @@ body>main,body>header{position:relative;z-index:1}
     <a href="#cards" data-v="cards">بطاقة الأصناف <i>تجريبي</i></a>
     <h4>الموردين</h4>
     <a href="#suppliers" data-v="suppliers">متابعة التوريد</a>
-    <a href="#suppliers" data-go="supList">محاضر الاستلام</a>
+    <a href="#receipts" data-v="receipts">محاضر الاستلام</a>
     <h4>التقارير</h4>
     <a href="#dashboard" data-v="dashboard">لوحة المتابعة</a>
   </nav>
@@ -417,6 +417,12 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
 .gsig .who b{color:var(--brown);font-size:15px}
 @media(max-width:700px){.gbar .w2{grid-column:auto}#gTb input{width:100%}}
 </style>
+<main id="v-receipts" class="band" style="padding-top:20px" hidden><div class="wrap"><section class="panel">
+  <h2>جميع محاضر الاستلام <span class="mute" style="font-size:14px;font-weight:400">لكل المشاريع والموردين · مرتبة من الأقدم</span></h2>
+  <div class="tools"><select id="raSup" aria-label="المشروع أو المورد" style="width:auto;min-width:240px"></select><input id="raQ" type="search" placeholder="ابحث برقم المحضر أو البند" aria-label="بحث في المحاضر"><span class="mute" id="raSum" style="font-size:14px"></span></div>
+  <div class="scroll"><table class="stack vt"><thead><tr><th>رقم المحضر</th><th>تاريخ الاستلام</th><th>المشروع / المورد</th><th>البنود</th><th class="n">القيمة (شامل الضريبة)</th><th></th></tr></thead><tbody id="raTb"></tbody></table></div>
+  <p class="mute" id="raE" hidden>ما فيه محاضر.</p><p class="msg" id="raMsg"></p>
+</section></div></main>
 <main id="v-cards" class="band" style="padding-top:20px" hidden><div class="wrap">
   <div class="sup-head"><div><h2 style="margin:0">بطاقة الأصناف <span class="beta">تجريبي</span></h2><p class="mute" style="margin:4px 0 0;font-size:14px">كل صنف وبيانات أمر الشراء حقه: رقم المستند (أمر الشراء في اعتماد)، وتاريخه، والكمية.</p></div>
     <div class="row2" style="margin:0;align-items:center"><label class="mute" style="font-size:13px;display:grid;gap:2px">المستودع في البطاقة<select id="kStore" style="width:auto"><option value="all">كل المستودعات</option><option value="b1">المخزون الرئيسي</option><option value="b2">المستودع الفرعي (الدور الثالث)</option><option value="b3">مستودع قاعة الاجتماع</option></select></label></div></div>
@@ -492,10 +498,10 @@ const nextNo=()=>vouchers.reduce((a,v)=>Math.max(a,Number(v.no||0)),0)+1;
 const inCart=(code,s)=>lines.filter(l=>l.code===code&&(!s||l.store===s)).reduce((a,l)=>a+Number(l.qty||0),0);
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','grn','dashboard','vouchers','suppliers','cards'].includes(v)?v:'stock';
-  for(const n of ['stock','grn','dashboard','vouchers','suppliers','cards'])$('v-'+n).hidden=n!==ok;
+function route(){const v=(location.hash||'#stock').slice(1);const ok=['stock','grn','dashboard','vouchers','suppliers','receipts','cards'].includes(v)?v:'stock';
+  for(const n of ['stock','grn','dashboard','vouchers','suppliers','receipts','cards'])$('v-'+n).hidden=n!==ok;
   document.querySelectorAll('#side nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  const PG={stock:'المخزون والصرف',grn:'إضافة للمخزون',vouchers:'سندات الصرف',cards:'بطاقة الأصناف',suppliers:'متابعة الموردين',dashboard:'لوحة المتابعة'};
+  const PG={stock:'المخزون والصرف',grn:'إضافة للمخزون',receipts:'محاضر الاستلام',vouchers:'سندات الصرف',cards:'بطاقة الأصناف',suppliers:'متابعة الموردين',dashboard:'لوحة المتابعة'};
   $('pgT').textContent=PG[ok];document.title=PG[ok]+' | إدارة المخزون والمستودعات'}
 addEventListener('hashchange',route);route();
 $('jardB').addEventListener('click',()=>setTimeout(()=>{const e=$('expForm');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},80));
@@ -822,7 +828,7 @@ $('supBack').addEventListener('click',()=>{curSup=null;$('supHome').hidden=false
 function renderSup(){
   if(!curSup)return;const s=sups.find(x=>x.id===curSup);if(!s)return;
   const its=supItems.filter(i=>i.sup===curSup).sort((a,b)=>a.no-b.no);
-  const recs=receipts.filter(r=>r.sup===curSup).sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.no)-Number(a.no));const live=recs.filter(r=>!r.cancelled);
+  const recs=receipts.filter(r=>r.sup===curSup).sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.no)-Number(b.no));const live=recs.filter(r=>!r.cancelled);
   $('sName').textContent=s.name;$('sMeta').textContent=`${s.contract||''} · من ${formDate(s.start)} إلى ${formDate(s.end)}`;
   const tot=its.reduce((a,i)=>a+i.qty*i.price,0)*VAT,dv=its.reduce((a,i)=>a+delivered(curSup,i.no)*i.price,0)*VAT;
   $('sk1').textContent=money(tot);$('sk2').textContent=money(dv);$('sk3').textContent=money(tot-dv);$('sk4').textContent=(tot?dv/tot*100:0).toFixed(1)+'%';$('sk5').textContent=fmt(live.length);
@@ -908,7 +914,26 @@ $('supSeedB').addEventListener('click',async()=>{
     j.items.forEach(i=>b.set(db.doc('supItems/'+i.sup+'-'+String(i.no).padStart(2,'0')),i));await b.commit();m.textContent='تم استيراد '+j.items.length+' بند.'}
   catch(err){m.className='msg err';m.textContent='ما تم الاستيراد. حاول مرة ثانية.';$('supSeedB').disabled=false}
 });
-function renderSupAll(){renderSupHome();if(curSup)renderSup()}
+function renderSupAll(){renderSupHome();if(curSup)renderSup();renderAllRec()}
+/* ---------- all receipts ---------- */
+function renderAllRec(){
+  const sel=$('raSup');const cur=sel.value||'all';
+  sel.innerHTML='<option value="all">كل المشاريع والموردين</option>'+sups.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'all';
+  const q=$('raQ').value.trim().toLowerCase();
+  const rs=receipts.filter(r=>sel.value==='all'||r.sup===sel.value)
+    .filter(r=>!q||pad(r.no).includes(q)||(r.lines||[]).some(l=>String(l.name).toLowerCase().includes(q)))
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.no)-Number(b.no));
+  const live=rs.filter(r=>!r.cancelled);const v=live.reduce((a,r)=>a+(r.lines||[]).reduce((b,l)=>b+l.qty*l.price,0)*VAT,0);
+  $('raSum').textContent=`${fmt(live.length)} محضر · ${money(v)} ريال`;
+  $('raTb').innerHTML=rs.map(r=>{const s=sups.find(x=>x.id===r.sup)||{};
+    return `<tr class="${r.cancelled?'cx':''}"><td><b>${esc(pad(r.no))}</b>${r.cancelled?' <span class="stat" style="color:var(--err)">ملغي</span>':''}</td><td>${esc(formDate(r.date))}</td><td>${esc(s.name||r.sup||'')}</td><td class="items">${(r.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)}`).join('<br>')}</td><td class="n">${money((r.lines||[]).reduce((a,l)=>a+l.qty*l.price,0)*VAT)}</td><td>${r.cancelled?'':`<button class="ghost" data-radl="${esc(r.id)}">تنزيل المحضر</button>`}<button class="ghost" data-raop="${esc(r.sup)}">فتح المشروع</button></td></tr>`}).join('');
+  $('raE').hidden=rs.length>0;
+}
+$('raSup').addEventListener('change',renderAllRec);$('raQ').addEventListener('input',renderAllRec);
+$('raTb').addEventListener('click',e=>{const d=e.target.closest('button[data-radl]');if(d){const r=receipts.find(x=>x.id===d.dataset.radl);if(r)dlReceipt(r,$('raMsg'));return}
+  const o=e.target.closest('button[data-raop]');if(o)openSup(o.dataset.raop)});
+
 
 /* ---------- stock in (form 2) ---------- */
 let glines=[],gbusy=false;
