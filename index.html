@@ -539,6 +539,18 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
     <div class="row2" style="align-items:center"><button class="ghost" id="bkS">تنزيل النسخ الموقعة (ZIP)</button><span class="mute" style="font-size:14px">ملفات السندات والعهد الموقعة تنزل لحالها في ملف مضغوط، لأنها مو داخلة في النسخة فوق.</span></div>
     <p class="msg" id="bkMsg"></p>
   </section>
+  <section class="panel" id="rsBox" style="margin-top:16px" hidden>
+    <h2>بدء الترقيم من جديد</h2>
+    <p class="mute" style="font-size:14px;margin:0 0 10px">المستندات القائمة تاخذ أرقام جديدة من 1 بالترتيب، والملغية تنشال من القوائم وتنحفظ في الأرشيف، والمستند الجاي يكمل بعدها. كميات المخزون ما تتغير. متاح لحساب عبدالله الرجاء فقط.</p>
+    <div id="rsPick" style="display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px"></div>
+    <div class="row2"><button class="ghost" id="rsShow">اعرض اللي بيتغير</button></div>
+    <div id="rsPlan" hidden>
+      <div class="scroll"><table class="stack"><thead><tr><th>النموذج</th><th>القائم: من رقم إلى رقم</th><th>ملغي ينتقل للأرشيف</th><th>الرقم الجاي</th></tr></thead><tbody id="rsTb"></tbody></table></div>
+      <div id="rsWarn"></div>
+      <div class="row2"><button class="tmpcx" id="rsGo">نزّل نسخة احتياطية وابدأ الترقيم</button></div>
+    </div>
+    <p class="msg" id="rsMsg"></p>
+  </section>
   <section class="panel" style="margin-top:16px">
     <h2>الأصناف</h2>
     <div id="dupBox"></div>
@@ -1572,12 +1584,13 @@ $('cuTb').addEventListener('click',async e=>{
 
 /* ---------- settings: backup ---------- */
 let logs=[];
-$('bkB').addEventListener('click',async()=>{const m=$('bkMsg');m.className='msg ok';m.textContent='جاري تجهيز النسخة…';
-  try{if(!db)throw 0;const cols=['stock','vouchers','custodies','grns','returns','counts','suppliers','supItems','receipts','meta','logs'];const out={app:'FLW-UP-JSDO-STOCK',at:new Date().toISOString(),by:me(),data:{}};
+async function backup(m){m.className='msg ok';m.textContent='جاري تجهيز النسخة…';
+  try{if(!db)throw 0;const cols=['stock','vouchers','custodies','grns','returns','counts','suppliers','supItems','receipts','meta','logs','archive'];const out={app:'FLW-UP-JSDO-STOCK',at:new Date().toISOString(),by:me(),data:{}};
     for(const c of cols){const sn=await db.collection(c).get();out.data[c]=sn.docs.map(d=>({_id:d.id,...d.data()}))}
-    const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`نسخة احتياطية المخزون ${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    saveBlob(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),`نسخة احتياطية المخزون ${today()}.json`);
     try{localStorage.setItem('bkLast',today())}catch(e){}bkShow();logAct('نسخة احتياطية','',Object.entries(out.data).map(([k,v])=>k+' '+v.length).join(' · '));
-    m.textContent='✓ نزلت النسخة الاحتياطية. احفظها في مكان آمن.'}catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز النسخة. تأكد إنك مسجّل دخول وحاول مرة ثانية.'}});
+    m.textContent='✓ نزلت النسخة الاحتياطية. احفظها في مكان آمن.';return true}catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز النسخة. تأكد إنك مسجّل دخول وحاول مرة ثانية.';return false}}
+$('bkB').addEventListener('click',()=>backup($('bkMsg')));
 $('bkS').addEventListener('click',async()=>{const m=$('bkMsg'),b=$('bkS');const ts=[...vouchers,...cus].filter(v=>v.signed).map(v=>sgFind(v.id));
   if(!db||!ts.length){m.className='msg err';m.textContent='ما فيه نسخ موقعة للحين.';return}b.disabled=true;m.className='msg ok';
   try{const zip=new JSZip();let i=0;for(const t of ts){m.textContent=`جاري التجهيز ${fmt(++i)} من ${fmt(ts.length)}…`;zip.file(sgName(t),await sgBlob(t.rec.signed))}
@@ -1585,6 +1598,82 @@ $('bkS').addEventListener('click',async()=>{const m=$('bkMsg'),b=$('bkS');const 
   catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز النسخ الموقعة. حاول مرة ثانية.'}b.disabled=false});
 function bkShow(){let d='';try{d=localStorage.getItem('bkLast')||''}catch(e){}$('bkLast').textContent=d?'آخر نسخة من هذا الجهاز: '+formDate(d):'ما نزّلت نسخة من هذا الجهاز للحين.'}
 bkShow();
+
+/* ---------- settings: restart the numbering ----------
+   Documents in force are renumbered 1, 2, 3… and cancelled ones leave the lists. The document id carries the number, so ids
+   change too; otherwise a later document with the same number would overwrite an old one. The original of every document and
+   counter that is touched goes to the `archive` collection first. A signed file is found by `signed.key`, which stays as is. */
+const RS=[{k:'req',t:'سندات الصرف والعهد',f:[{col:'vouchers',p:'v',ctr:'counter',t:'سندات الصرف'},{col:'custodies',p:'u',ctr:'ucounter',t:'العهد الشخصية'}]},
+ {k:'grn',t:'مذكرات الاستلام ومحاضر الفحص',f:[{col:'grns',p:'g',ctr:'gcounter',t:'مذكرات الاستلام'}]},
+ {k:'ret',t:'مستندات الإرجاع',f:[{col:'returns',p:'t',ctr:'tcounter',t:'مستندات الإرجاع'}]},
+ {k:'rec',t:'محاضر استلام الموردين',f:[{col:'receipts',p:'r',ctr:'rcounter',t:'محاضر استلام الموردين'}]},
+ {k:'cnt',t:'الجرد',f:[{col:'counts',p:'k',ctr:'ccounter',t:'الجرد'}]}];
+$('rsPick').innerHTML=RS.map(g=>`<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-rs="${g.k}" checked style="width:auto">${g.t}</label>`).join('');
+let rsP=null,rsArmed=false,rsBusy=false;
+const rsReset=()=>{rsP=null;rsArmed=false;$('rsPlan').hidden=true;$('rsGo').textContent='نزّل نسخة احتياطية وابدأ الترقيم'};
+$('rsPick').addEventListener('change',()=>{rsReset();$('rsMsg').textContent=''});
+const rsNo=t=>`<span style="white-space:nowrap">${esc(t)}</span>`;
+const rsBy=d=>Math.max(2026,yOf(d)); /* ids and counters up to 2026 share one sequence, see docId and ctrKey */
+async function rsBuild(keys){
+  const src={},snap={},ids={},P={rows:[],signed:[],bad:[],read:{},put:{},ctr:{},to:{}};
+  const all=RS.flatMap(g=>g.f);
+  for(const f of all){const q=await db.collection(f.col).get({source:'server'});src[f.col]=q.docs.map(d=>({id:d.id,...d.data()}));q.docs.forEach(d=>{snap[f.col+'/'+d.id]=d.data()})}
+  const byNo=(a,b)=>yOf(a.date)-yOf(b.date)||Number(a.no)-Number(b.no)||(a.at||0)-(b.at||0);
+  const counter=async(b,arr)=>{for(const y of new Set([rsBy(today()),...arr.map(x=>rsBy(x.date))])){const path=ctrKey(b,y+'-01-01');const d=await db.doc(path).get({source:'server'});P.read[path]=d.exists?d.data():null;P.ctr[path]={last:arr.filter(x=>!x.cancelled&&rsBy(x.date)===y).length}}};
+  const number=arr=>{const n={},m=new Map();for(const x of [...arr].sort(byNo)){const y=rsBy(x.date);m.set(x,n[y]=(n[y]||0)+1)}return m};
+  const on=RS.filter(g=>keys.includes(g.k)).flatMap(g=>g.f),next={};
+  for(const f of all){const live=src[f.col].filter(x=>!x.cancelled),sel=on.includes(f),m=sel?number(live):null;ids[f.col]={};
+    for(const x of live){const no=m?m.get(x):Number(x.no);ids[f.col][x.id]={no,id:m?docId(f.col+'/'+f.p,no,x.date):f.col+'/'+x.id}}
+    if(!sel)continue;
+    await counter(f.ctr,src[f.col]);
+    for(const x of src[f.col])P.read[f.col+'/'+x.id]=snap[f.col+'/'+x.id];
+    P.rows.push({t:f.t,live:[...live].sort(byNo).map(x=>`${esc(dn(x.no,x.date))} ← <b>${esc(dn(m.get(x),x.date))}</b>${x.recipient?' '+esc(x.recipient):x.sup&&f.col==='grns'?' '+esc(x.sup):''}`),gone:src[f.col].filter(x=>x.cancelled).sort(byNo).map(x=>rsNo(dn(x.no,x.date))),next:dn(live.filter(x=>rsBy(x.date)===rsBy(today())).length+1,today()),n:live.length,col:f.col});
+    if(f.col==='grns'){const w=live.filter(g=>g.insp),im=number(w.map(g=>g.insp));for(const g of w)next[g.id]={no:im.get(g.insp),date:g.insp.date};
+      const wa=src.grns.filter(g=>g.insp).map(g=>({date:g.insp.date,cancelled:g.cancelled}));await counter('icounter',wa);
+      P.rows.push({t:'محاضر الفحص (6)',live:[...w].sort((a,b)=>byNo(a.insp,b.insp)).map(g=>`${esc(dn(g.insp.no,g.insp.date))} ← <b>${esc(dn(next[g.id].no,g.insp.date))}</b>`),gone:src.grns.filter(g=>g.insp&&g.cancelled).map(g=>rsNo(dn(g.insp.no,g.insp.date))),next:dn(w.filter(g=>rsBy(g.insp.date)===rsBy(today())).length+1,today())})}
+  }
+  /* new content of every live document: its number, and the numbers of the documents it points to */
+  const link=(col,id,what)=>{const t=ids[col][id];if(!t)P.bad.push(what);return t||{no:0,id:col+'/'+id}},bare=p=>p.split('/')[1];
+  for(const f of all)for(const x of src[f.col]){if(x.cancelled)continue;
+    const path=f.col+'/'+x.id,old=snap[path],d={...old},t=ids[f.col][x.id];if(on.includes(f))d.no=t.no;
+    if(f.col==='vouchers'&&x.cuid){const c=link('custodies',x.cuid,'سند '+dn(x.no,x.date));d.cuid=bare(c.id);d.cuno=c.no}
+    if(f.col==='custodies'&&x.vid){const v=link('vouchers',x.vid,'عهدة '+dn(x.no,x.date));d.vid=bare(v.id);d.vno=v.no}
+    if(f.col==='returns'){const v=link(x.vkind==='u'?'custodies':'vouchers',x.vid,'مستند إرجاع '+dn(x.no,x.date));d.vid=bare(v.id);d.vno=v.no}
+    if(next[x.id]&&f.col==='grns')d.insp=next[x.id];
+    if(on.includes(f)||!rsSame(d,old)){P.read[path]=old;P.put[t.id]=d;P.to[path]=t.id}
+    if(on.includes(f)&&x.signed&&(Number(x.no)!==t.no))P.signed.push((f.col==='vouchers'?'سند ':'عهدة ')+dn(x.no,x.date))}
+  P.names=on.map(f=>f.t).join('، ');return P}
+const rsSame=(a,b)=>{const f=v=>JSON.stringify(v??null,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([p],[q])=>p<q?-1:1)):x);return f(a)===f(b)};
+async function rsRun(P){const at=Date.now(),by=me();
+  await db.runTransaction(async tx=>{
+    /* stop if anything changed since the preview, or if a new id is already taken by a document outside the plan */
+    const paths=[...new Set([...Object.keys(P.read),...Object.keys(P.put)])];
+    const now=await Promise.all(paths.map(p=>tx.get(db.doc(p))));
+    now.forEach((d,i)=>{if(!rsSame(d.exists?d.data():null,P.read[paths[i]]))throw {code:'changed'}});
+    for(const p in P.read)if(P.read[p])tx.set(db.doc(`archive/${at}-${p.replace('/','-')}`),{from:p,to:P.to[p]||(P.ctr[p]?p:''),at,by,data:P.read[p]});
+    for(const p in P.read)if(P.read[p]&&!P.put[p]&&!P.ctr[p])tx.delete(db.doc(p));
+    for(const p in P.put)tx.set(db.doc(p),P.put[p]);
+    for(const p in P.ctr)tx.set(db.doc(p),P.ctr[p])})}
+$('rsShow').addEventListener('click',async()=>{const m=$('rsMsg');if(!db||ro||!canCx()||rsBusy)return;rsReset();
+  const keys=[...document.querySelectorAll('[data-rs]:checked')].map(x=>x.dataset.rs);if(!keys.length){m.className='msg err';m.textContent='اختر نموذج واحد على الأقل.';return}
+  rsBusy=true;m.className='msg ok';m.textContent='جاري التجهيز…';
+  try{const P=await rsBuild(keys);
+    $('rsTb').innerHTML=P.rows.map(r=>`<tr><td><b>${esc(r.t)}</b></td><td class="items">${r.live.join('<br>')||'ما فيه'}</td><td class="items">${r.gone.join('، ')||'ما فيه'}</td><td style="white-space:nowrap"><b>${esc(r.next)}</b></td></tr>`).join('');
+    const w=[];for(const r of P.rows)if((r.col==='vouchers'||r.col==='custodies')&&r.n>1)w.push(`فيه ${fmt(r.n)} قائمة في ${r.t}، وبتترقم كلها بالترتيب. إذا تبي وحدة بس هي البداية، ألغِ الباقي أول.`);
+    if(P.signed.length)w.push('النسخة الموقعة المرفوعة عليها الرقم القديم: '+P.signed.join('، ')+'. بعد التغيير نزّل النموذج من جديد ووقّعه واستبدلها.');
+    if(P.bad.length)w.push('ما أقدر أبدأ الترقيم لأن هذي مرتبطة بمستند ملغي أو غير موجود: '+P.bad.join('، ')+'.');
+    $('rsWarn').innerHTML=w.map(t=>`<p class="msg err">${esc(t)}</p>`).join('');$('rsGo').disabled=!!P.bad.length;$('rsPlan').hidden=false;rsP=P;m.textContent=''}
+  catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز القائمة. تأكد من الاتصال وحاول مرة ثانية.'}rsBusy=false});
+$('rsGo').addEventListener('click',async()=>{const m=$('rsMsg');if(!db||ro||!canCx()||!rsP||rsBusy)return;
+  if(!rsArmed){rsArmed=true;$('rsGo').textContent='تأكيد: ابدأ الترقيم من جديد؟';return}
+  rsBusy=true;$('rsGo').disabled=true;const P=rsP;
+  if(await backup(m)){m.textContent='جاري تغيير الأرقام…';
+    try{await rsRun(P);logAct('بدء الترقيم من جديد','',P.names);
+      /* drop anything on screen that still holds an old number */
+      curRetV=null;$('retBox').hidden=true;$('done').hidden=true;lastDoc=lastCu=null;if(cnt.id)cnt={id:null,no:0,store:'',lines:{}};for(const k of ['gNo','rNo'])delete $(k).dataset.touched;renderAll();renderSupAll();
+      rsReset();m.className='msg ok';m.textContent='✓ بدأ الترقيم من جديد، ونزلت النسخة الاحتياطية على جهازك.'}
+    catch(e){rsReset();m.className='msg err';m.textContent=e&&e.code==='changed'?'فيه مستند تغيّر بعد ما عرضت القائمة. ما تغيّر أي رقم. اعرضها مرة ثانية.':'ما تغيّر أي رقم. تأكد من الاتصال وحاول مرة ثانية.'}}
+  rsBusy=false;$('rsGo').disabled=false});
 
 /* ---------- settings: activity log ---------- */
 function renderLogs(){$('lgTb').innerHTML=logs.map(l=>`<tr><td>${esc(new Date(l.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(whoName(l.by))}</td><td>${esc(l.action||'')}</td><td>${esc(l.ref||'')}</td><td>${esc(l.detail||'')}</td></tr>`).join('');$('lgE').hidden=logs.length>0}
@@ -1705,6 +1794,7 @@ auth.onAuthStateChanged(u=>{
   unsubs.forEach(f=>f());unsubs=[];
   ro=!u||!EDITORS.includes(String(u.email||'').toLowerCase());
   document.body.classList.toggle('ro',ro);
+  $('rsBox').hidden=ro||!canCx();rsReset();
   $('login').hidden=!!u;$('logout').hidden=!u;$('who').textContent=u?whoName(u.email):'';
   if(!u){db=null;items=[];vouchers=[];grns=[];rets=[];counts=[];cus=[];gotI=gotV=false;$('lp').value='';renderAll();return}
   db=firebase.firestore();
