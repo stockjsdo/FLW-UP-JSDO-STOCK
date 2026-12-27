@@ -600,7 +600,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
   </table></div>
   <p class="mute" id="vtbEmpty" hidden>ما فيه سندات للحين.</p>
   <p class="msg" id="vtMsg"></p>
-  <p class="mute" style="font-size:14px">إلغاء السند يرجّع الكميات للمستودع، ويبقى رقمه محجوز في السجل. وإذا انرجع جزء من السند، سوّ له "إرجاع" بدل الإلغاء. وبعد رفع النسخة الموقعة ما ينلغى السند، ويبقى الإرجاع متاح.</p>
+  <p class="mute" style="font-size:14px">إلغاء السند متاح لحساب عبدالله الرجاء فقط، ويرجّع الكميات للمستودع، ويبقى رقمه محجوز في السجل. وإذا انرجع جزء من السند، سوّ له "إرجاع" بدل الإلغاء. وبعد رفع النسخة الموقعة ما ينلغى السند، ويبقى الإرجاع متاح.</p>
 </section>
 
 
@@ -638,6 +638,8 @@ const me=()=>{try{return (firebase.auth().currentUser||{}).email||''}catch(e){re
 /* executor names shown instead of the login email */
 const NAMES={'or.keed.9@gmail.com':'عبدالله الرجاء','or.keed.16@gmail.com':'إدارة المستودعات','ss.fd.300@gmail.com':'صالح الرويلي'};
 const whoName=e=>NAMES[String(e||'').trim().toLowerCase()]||String(e||'');
+/* only this account may cancel an issue voucher */
+const VCX_USER='or.keed.9@gmail.com',canCxV=()=>me().toLowerCase()===VCX_USER;
 async function logAct(action,ref,detail){try{if(db)await db.collection('logs').add({at:Date.now(),by:me(),action,ref:ref||'',detail:detail||''})}catch(e){}}
 const formDate=iso=>{const [y,m,d]=String(iso).split('-');return `${d}/${m}/${y}م`};
 const STORES=[['b1','المخزون الرئيسي','الرئيسي'],['b2','المستودع الفرعي (الدور الثالث)','الفرعي (الدور 3)'],['b3','مستودع قاعة الاجتماع','قاعة الاجتماع']];
@@ -889,7 +891,7 @@ function renderVouchers(){
   const q=$('vq').value.trim().toLowerCase();
   sgCount('vsf',vouchers);
   const list=vouchers.filter(v=>sgPass('vsf',v)).sort((a,b)=>Number(b.no)-Number(a.no)).filter(v=>!q||dn(v.no,v.date).includes(q)||String(v.recipient||'').toLowerCase().includes(q)||(v.lines||[]).some(l=>String(l.name).toLowerCase().includes(q)||String(l.code).toLowerCase().includes(q)));
-  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(dn(v.no,v.date))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}${v.head?`<div class="mute" style="font-size:13px">رئيس الجهة: ${esc(v.head)}</div>`:''}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${sgCell(v)}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button>${ro?'':`<button class="ghost" data-rt="${esc(v.id)}">إرجاع</button>${v.signed?'':`<button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}`}`}${rets.some(r=>!r.cancelled&&r.vid===v.id)?'<div class="mute" style="font-size:12.5px">عليه إرجاع</div>':''}${v.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(whoName(v.by))}</div>`:''}</td></tr>`).join('');
+  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(dn(v.no,v.date))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}${v.head?`<div class="mute" style="font-size:13px">رئيس الجهة: ${esc(v.head)}</div>`:''}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${sgCell(v)}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button>${ro?'':`<button class="ghost" data-rt="${esc(v.id)}">إرجاع</button>${v.signed||!canCxV()?'':`<button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}`}`}${rets.some(r=>!r.cancelled&&r.vid===v.id)?'<div class="mute" style="font-size:12.5px">عليه إرجاع</div>':''}${v.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(whoName(v.by))}</div>`:''}</td></tr>`).join('');
   $('vtbEmpty').hidden=list.length>0||!gotV;$('vtbEmpty').textContent=vouchers.length?'ما فيه سندات تطابق الاختيار.':'ما فيه سندات للحين.';
 }
 $('vq').addEventListener('input',renderVouchers);
@@ -900,7 +902,7 @@ let armed=null;
 $('vtb').addEventListener('click',async e=>{
   const d=e.target.closest('button[data-dl]');if(d){const v=vouchers.find(x=>x.id===d.dataset.dl);if(v)download(v,$('vtMsg'));return}
   const t=e.target.closest('button[data-rt]');if(t){openRet(t.dataset.rt);return}
-  const c=e.target.closest('button[data-cx]');if(!c||!db||ro)return;
+  const c=e.target.closest('button[data-cx]');if(!c||!db||ro||!canCxV())return;
   if(rets.some(r=>!r.cancelled&&r.vid===c.dataset.cx)){$('vtMsg').className='msg err';$('vtMsg').textContent='ما تقدر تلغي سند عليه إرجاع. ألغِ مستند الإرجاع أول.';return}
   if(armed!==c){if(armed&&armed.isConnected)armed.textContent='إلغاء';armed=c;c.textContent='تأكيد الإلغاء؟';return}
   c.disabled=true;armed=null;
