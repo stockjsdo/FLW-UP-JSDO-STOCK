@@ -394,7 +394,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
     <div class="gdocs">
       <fieldset><legend>أمر الشراء</legend><label>الرقم<input id="gPoN"></label><label>التاريخ<input id="gPoD" type="date"></label></fieldset>
       <fieldset><legend>وثيقة الشحن</legend><label>الرقم<input id="gShN" placeholder="فاتورة أو بوليصة"></label><label>التاريخ<input id="gShD" type="date"></label></fieldset>
-      <fieldset><legend>المعاينة</legend><label>رقم المحضر<input id="gInN"></label><label>التاريخ<input id="gInD" type="date"></label></fieldset>
+      <fieldset><legend>المعاينة</legend><label>رقم المحضر<input id="gInN" placeholder="تلقائي للمستديم"></label><label>التاريخ<input id="gInD" type="date"></label></fieldset>
       <fieldset><legend>إشعار استلام مؤقت</legend><label>الرقم<input id="gTmN"></label><label>التاريخ<input id="gTmD" type="date"></label></fieldset>
     </div>
     <div class="gadd"><input id="gPick" list="gItems" placeholder="اكتب اسم الصنف أو رقمه واختره لإضافته" aria-label="إضافة صنف"><button id="gAddB" type="button">إضافة</button></div>
@@ -410,6 +410,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
       <label class="who">صاحب الصلاحية<input id="gA" placeholder="الاسم (اختياري)"></label>
     </div>
     <div class="row2" style="margin-top:12px;align-items:center"><button id="gCommit">اعتمد الإضافة وجهّز النموذج</button><button class="ghost" id="gClear" type="button">تفريغ</button><span class="mute" id="gSum" style="font-size:14px"></span></div>
+    <p class="hint" id="gInsp" style="font-size:14px"></p>
     <p class="msg" id="gMsg"></p>
   </section>
   <section class="panel" style="margin-top:16px">
@@ -520,7 +521,8 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
   </section>
   <section class="panel" style="margin-top:16px">
     <h2>سجل صرف العهد <span class="mute" style="font-size:14px;font-weight:400">الأصناف المستديمة تنصرف عهدة بدل سند صرف</span></h2>
-    <div class="scroll"><table class="stack vt"><thead><tr><th>رقم العهدة</th><th>التاريخ</th><th>الموظف</th><th>الأصناف</th><th></th></tr></thead><tbody id="cuTb"></tbody></table></div>
+    <div class="tools"><div class="chips" id="csf"><button data-sf="all" class="on">الكل</button><button data-sf="wait">بانتظار النسخة الموقعة <b></b></button><button data-sf="done">مكتمل <b></b></button></div></div>
+    <div class="scroll"><table class="stack vt"><thead><tr><th>رقم العهدة</th><th>التاريخ</th><th>الموظف</th><th>الأصناف</th><th>النسخة الموقعة</th><th></th></tr></thead><tbody id="cuTb"></tbody></table></div>
     <p class="mute" id="cuE" hidden>ما فيه عهد مصروفة للحين. اصرف صنف مستديم من صفحة المخزون والصرف وينسجل هنا.</p><p class="msg" id="cuMsg"></p>
   </section>
 </div></main>
@@ -529,6 +531,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
     <h2>النسخة الاحتياطية</h2>
     <p class="mute" style="font-size:14px;margin:0 0 10px">ينزّل ملف فيه كل بيانات الموقع: الأصناف والسندات والمذكرات والإرجاع والجرد والموردين والمحاضر والسجل. احفظه عندك مرة بالأسبوع على الأقل.</p>
     <div class="row2" style="align-items:center"><button id="bkB">تنزيل نسخة احتياطية</button><span class="mute" id="bkLast" style="font-size:14px"></span></div>
+    <div class="row2" style="align-items:center"><button class="ghost" id="bkS">تنزيل النسخ الموقعة (ZIP)</button><span class="mute" style="font-size:14px">ملفات السندات والعهد الموقعة تنزل لحالها في ملف مضغوط، لأنها مو داخلة في النسخة فوق.</span></div>
     <p class="msg" id="bkMsg"></p>
   </section>
   <section class="panel" style="margin-top:16px">
@@ -590,9 +593,9 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
   <div class="kgrid" id="kgrid"></div>
 </div></main>
 <main id="v-vouchers" class="band" style="padding-top:20px" hidden><div class="wrap"><section class="panel">
-  <div class="tools"><input id="vq" type="search" placeholder="ابحث برقم السند أو اسم المستلم أو الصنف" aria-label="بحث في السندات"></div>
+  <div class="tools"><input id="vq" type="search" placeholder="ابحث برقم السند أو اسم المستلم أو الصنف" aria-label="بحث في السندات"><div class="chips" id="vsf"><button data-sf="all" class="on">الكل</button><button data-sf="wait">بانتظار النسخة الموقعة <b></b></button><button data-sf="done">مكتمل <b></b></button></div></div>
   <div class="scroll"><table class="stack vt">
-    <thead><tr><th>رقم السند</th><th>التاريخ</th><th>المستلم</th><th>الأصناف</th><th></th></tr></thead>
+    <thead><tr><th>رقم السند</th><th>التاريخ</th><th>المستلم</th><th>الأصناف</th><th>النسخة الموقعة</th><th></th></tr></thead>
     <tbody id="vtb"></tbody>
   </table></div>
   <p class="mute" id="vtbEmpty" hidden>ما فيه سندات للحين.</p>
@@ -604,6 +607,13 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
 </div></main>
 <style>.rsn{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;gap:18px;flex-wrap:wrap;margin:0}.rsn legend{font-weight:700;color:var(--brown);font-size:14px;padding:0 6px}.rsn label{display:flex;gap:6px;align-items:center;min-height:36px}.rsn input[type=radio]{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--brand);box-shadow:none}#tTb input{width:110px;min-height:38px;padding:4px 8px}</style>
 
+<dialog id="sgDlg"><div class="sup-head"><h2 id="sgT"></h2><div class="row2" style="margin:0"><a id="sgDl" class="dlb">تنزيل</a><button class="ghost" id="sgX" type="button">إغلاق</button></div></div><div id="sgBody"></div></dialog>
+<style>
+#sgDlg{width:min(94vw,1000px);max-height:94vh;border:0;border-radius:14px;padding:16px;color:var(--ink)}#sgDlg::backdrop{background:rgba(20,30,25,.55)}
+#sgBody img{display:block;max-width:100%;margin:0 auto}#sgBody iframe{width:100%;height:76vh;border:1px solid var(--line);border-radius:8px}
+.dlb{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none}
+.chips b{font-weight:700}
+</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
@@ -625,6 +635,9 @@ const nextIn=(arr,y)=>arr.filter(x=>yOf(x.date)===y).reduce((a,x)=>Math.max(a,Nu
 const docId=(p,no,d)=>yOf(d)<=2026?p+pad(no):p+yOf(d)+'-'+pad(no);
 const ctrKey=(b,d)=>yOf(d)<=2026?'meta/'+b:'meta/'+b+'-'+yOf(d);
 const me=()=>{try{return (firebase.auth().currentUser||{}).email||''}catch(e){return ''}};
+/* executor names shown instead of the login email */
+const NAMES={'or.keed.9@gmail.com':'عبدالله الرجاء','or.keed.16@gmail.com':'إدارة المستودعات','ss.fd.300@gmail.com':'صالح الرويلي'};
+const whoName=e=>NAMES[String(e||'').trim().toLowerCase()]||String(e||'');
 async function logAct(action,ref,detail){try{if(db)await db.collection('logs').add({at:Date.now(),by:me(),action,ref:ref||'',detail:detail||''})}catch(e){}}
 const formDate=iso=>{const [y,m,d]=String(iso).split('-');return `${d}/${m}/${y}م`};
 const STORES=[['b1','المخزون الرئيسي','الرئيسي'],['b2','المستودع الفرعي (الدور الثالث)','الفرعي (الدور 3)'],['b3','مستودع قاعة الاجتماع','قاعة الاجتماع']];
@@ -773,7 +786,7 @@ $('commit').addEventListener('click',async()=>{
   if(doc)logAct('صرف','سند '+dn(no,date),name);if(cdoc)logAct('صرف عهدة','عهدة '+dn(cno,date),name);
   lines=[];$('vName').value='';headManual=false;$('vHead').value='';headHint();lastDoc=doc;lastCu=cdoc;renderLines();
   $('vMsg').textContent='';$('done').hidden=false;$('doneDl').hidden=!doc;$('doneDlC').hidden=!cdoc;
-  $('doneT').textContent=[doc?`انصرف السند رقم ${dn(no,date)} للمواد المستهلكة`:'',cdoc?`انسجلت العهدة رقم ${dn(cno,date)} للأصناف المستديمة في العهد الشخصية`:''].filter(Boolean).join('، و')+` لـ ${name}، وانخصمت الكميات.`;
+  $('doneT').textContent=[doc?`انصرف السند رقم ${dn(no,date)} للمواد المستهلكة`:'',cdoc?`انسجلت العهدة رقم ${dn(cno,date)} للأصناف المستديمة في العهد الشخصية`:''].filter(Boolean).join('، و')+` لـ ${name}، وانخصمت الكميات. بعد التوقيع ارفع النسخة الموقعة من ${[doc?'صفحة سندات الصرف':'',cdoc?'صفحة العهد الشخصية':''].filter(Boolean).join(' و')} عشان يكتمل الطلب.`;
   busy=false;
   if(doc)await download(doc,$('vMsg'));
   if(cdoc)await dlCustody(cdoc.recipient,cdoc.lines.map(l=>({...l,kind:'u',rno:cdoc.no,rdate:cdoc.date})),cdoc.date,$('vMsg'));
@@ -814,12 +827,70 @@ async function download(v,m){
   }
 }
 
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+
+/* ---------- signed copies ----------
+   The voucher/custody document keeps `signed` (who, when, file info). The file itself is in the `signed` collection,
+   cut into parts because a Firestore document holds 1 MiB at most, and is read only when someone opens it. */
+const SG_PART=900*1024,SG_MAX=5*1024*1024;
+const sgF={vsf:'all',csf:'all'},sgSt={};
+const sgFind=id=>{const v=vouchers.find(x=>x.id===id);if(v)return {rec:v,col:'vouchers',label:'سند '};const c=cus.find(x=>x.id===id);return c?{rec:c,col:'custodies',label:'عهدة '}:null};
+const sgPass=(k,v)=>sgF[k]==='all'||(!v.cancelled&&(sgF[k]==='done')===!!v.signed);
+function sgCount(k,arr){const live=arr.filter(v=>!v.cancelled),d=live.filter(v=>v.signed).length;$(k).querySelector('[data-sf=done] b').textContent=fmt(d);$(k).querySelector('[data-sf=wait] b').textContent=fmt(live.length-d)}
+for(const [k,fn] of [['vsf',()=>renderVouchers()],['csf',()=>renderCustody()]])$(k).addEventListener('click',e=>{const b=e.target.closest('button[data-sf]');if(!b)return;sgF[k]=b.dataset.sf;$(k).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn()});
+function sgCell(v){const st=sgSt[v.id],s=v.signed,id=esc(v.id);
+  const note=st?`<div class="msg ${st.err?'err':'ok'}" style="margin:4px 0 0">${esc(st.t)}</div>`:'';
+  const view=s?`<button class="ghost" data-sgv="${id}">عرض الموقّع</button>`:'';
+  if(v.cancelled)return s?view+note:'';
+  const up=ro?'':`<button class="${s?'ghost':''}" data-sgu="${id}" ${st&&st.busy?'disabled':''}>${s?'استبدال':'رفع الموقّع'}</button>`;
+  return (s?`<span class="cst ok">مكتمل ✓</span><div class="mute" style="font-size:12.5px">رفعه ${esc(whoName(s.by))} · ${esc(formDate(s.date))}</div>`:'<span class="cst">بانتظار النسخة الموقعة</span>')+`<div>${view}${up}</div>`+note}
+const sgSay=(id,t,err,busy)=>{if(t)sgSt[id]={t,err,busy};else delete sgSt[id];renderVouchers();renderCustody()};
+const sgIn=document.createElement('input');sgIn.type='file';sgIn.accept='application/pdf,image/*';sgIn.id='sgFile';sgIn.hidden=true;document.body.appendChild(sgIn);
+let sgFor=null;
+document.addEventListener('click',e=>{const u=e.target.closest('button[data-sgu]');if(u&&db&&!ro){sgFor=u.dataset.sgu;sgIn.value='';sgIn.click();return}
+  const w=e.target.closest('button[data-sgv]');if(w)sgView(w.dataset.sgv,w)});
+sgIn.addEventListener('change',()=>{const f=sgIn.files[0],id=sgFor;sgFor=null;if(f&&id)sgUpload(id,f)});
+/* photo -> JPEG, longest side 2000px, small enough for one part */
+async function sgImage(f){const url=URL.createObjectURL(f);
+  try{const im=new Image();im.src=url;try{await im.decode()}catch(e){throw {say:'ما قدرت أفتح الصورة. ارفعها JPG أو PNG أو PDF.'}}
+    let side=2000,b=null;for(const q of [.8,.7,.6,.5]){const k=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<=SG_PART)break;side=Math.round(side*.88)}
+    if(!b)throw {say:'ما قدرت أجهّز الصورة. جرّب صورة ثانية.'};
+    return {bytes:new Uint8Array(await b.arrayBuffer()),mime:'image/jpeg'}}
+  finally{URL.revokeObjectURL(url)}}
+async function sgRead(f){const head=new Uint8Array(await f.slice(0,1024).arrayBuffer());
+  if(String.fromCharCode(...head).includes('%PDF-')){if(f.size>SG_MAX)throw {say:'ملف PDF أكبر من 5 ميقا. امسحه بجودة أقل، أو صوّر السند بالجوال وارفع الصورة.'};return {bytes:new Uint8Array(await f.arrayBuffer()),mime:'application/pdf'}}
+  if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name))return sgImage(f);
+  throw {say:'ارفع ملف PDF أو صورة.'}}
+async function sgUpload(id,f){const t=sgFind(id);if(!t||!db||ro)return;sgSay(id,'جاري الرفع…',false,true);
+  try{const {bytes,mime}=await sgRead(f);const key=id+'-'+Date.now().toString(36),n=Math.ceil(bytes.length/SG_PART),at=Date.now();
+    const info={key,n,mime,size:bytes.length,by:me(),at,date:today()},ref=db.doc(t.col+'/'+id);
+    await db.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists||d.data().cancelled)throw {say:'المستند ملغي، ما ينرفع له ملف.'};const old=d.data().signed;
+      for(let i=0;i<n;i++)tx.set(db.doc(`signed/${key}-${i}`),{ref:id,col:t.col,i,n,mime,at,by:info.by,data:firebase.firestore.Blob.fromUint8Array(bytes.slice(i*SG_PART,(i+1)*SG_PART))});
+      if(old)for(let i=0;i<old.n;i++)tx.delete(db.doc(`signed/${old.key}-${i}`));
+      tx.update(ref,{signed:info})});
+    logAct(t.rec.signed?'استبدال النسخة الموقعة':'رفع النسخة الموقعة',t.label+dn(t.rec.no,t.rec.date),t.rec.recipient||'');sgSay(id,'')}
+  catch(e){sgSay(id,e&&e.say||'ما انرفع الملف. تأكد من الاتصال وحاول مرة ثانية.',true)}}
+async function sgBlob(s){const ps=await Promise.all(Array.from({length:s.n},(_,i)=>db.doc(`signed/${s.key}-${i}`).get()));if(ps.some(p=>!p.exists))throw 0;
+  return new Blob(ps.map(p=>p.data().data.toUint8Array()),{type:s.mime==='application/pdf'?'application/pdf':'image/jpeg'})}
+const sgName=t=>`${t.label}${fnNo(t.rec.no,t.rec.date)} موقّع ${String(t.rec.recipient||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()}.${t.rec.signed.mime==='application/pdf'?'pdf':'jpg'}`;
+let sgUrl='';
+async function sgView(id,btn){const t=sgFind(id);if(!t||!t.rec.signed||!db)return;btn.disabled=true;
+  try{const b=await sgBlob(t.rec.signed);if(sgUrl)URL.revokeObjectURL(sgUrl);sgUrl=URL.createObjectURL(b);const pdf=b.type==='application/pdf';
+    $('sgT').textContent=t.label+dn(t.rec.no,t.rec.date)+' · '+(t.rec.recipient||'');$('sgDl').href=sgUrl;$('sgDl').download=sgName(t);
+    $('sgBody').replaceChildren(Object.assign(document.createElement(pdf?'iframe':'img'),pdf?{src:sgUrl,title:'النسخة الموقعة'}:{src:sgUrl,alt:'النسخة الموقعة'}));$('sgDlg').showModal()}
+  catch(e){sgSay(id,'ما قدرت أفتح الملف. حاول مرة ثانية.',true)}
+  btn.disabled=false}
+$('sgX').addEventListener('click',()=>$('sgDlg').close());
+$('sgDlg').addEventListener('close',()=>{$('sgBody').replaceChildren();if(sgUrl)URL.revokeObjectURL(sgUrl);sgUrl=''});
+
 /* ---------- vouchers list ---------- */
 function renderVouchers(){
   const q=$('vq').value.trim().toLowerCase();
-  const list=vouchers.slice().sort((a,b)=>Number(b.no)-Number(a.no)).filter(v=>!q||dn(v.no,v.date).includes(q)||String(v.recipient||'').toLowerCase().includes(q)||(v.lines||[]).some(l=>String(l.name).toLowerCase().includes(q)||String(l.code).toLowerCase().includes(q)));
-  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(dn(v.no,v.date))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}${v.head?`<div class="mute" style="font-size:13px">رئيس الجهة: ${esc(v.head)}</div>`:''}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button>${ro?'':`<button class="ghost" data-rt="${esc(v.id)}">إرجاع</button><button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}`}${rets.some(r=>!r.cancelled&&r.vid===v.id)?'<div class="mute" style="font-size:12.5px">عليه إرجاع</div>':''}${v.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(v.by)}</div>`:''}</td></tr>`).join('');
-  $('vtbEmpty').hidden=list.length>0||!gotV;
+  sgCount('vsf',vouchers);
+  const list=vouchers.filter(v=>sgPass('vsf',v)).sort((a,b)=>Number(b.no)-Number(a.no)).filter(v=>!q||dn(v.no,v.date).includes(q)||String(v.recipient||'').toLowerCase().includes(q)||(v.lines||[]).some(l=>String(l.name).toLowerCase().includes(q)||String(l.code).toLowerCase().includes(q)));
+  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(dn(v.no,v.date))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}${v.head?`<div class="mute" style="font-size:13px">رئيس الجهة: ${esc(v.head)}</div>`:''}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${sgCell(v)}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button>${ro?'':`<button class="ghost" data-rt="${esc(v.id)}">إرجاع</button><button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}`}${rets.some(r=>!r.cancelled&&r.vid===v.id)?'<div class="mute" style="font-size:12.5px">عليه إرجاع</div>':''}${v.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(whoName(v.by))}</div>`:''}</td></tr>`).join('');
+  $('vtbEmpty').hidden=list.length>0||!gotV;$('vtbEmpty').textContent=vouchers.length?'ما فيه سندات تطابق الاختيار.':'ما فيه سندات للحين.';
 }
 $('vq').addEventListener('input',renderVouchers);
 let armed=null;
@@ -1160,6 +1231,8 @@ function renderGLines(){
   $('gEmpty').hidden=glines.length>0;gSum();
 }
 function gSum(){const q=glines.filter(l=>Number(l.qty)>0);const v=q.reduce((a,l)=>a+Number(l.qty)*Number(l.price||0),0);
+  const nd=glines.filter(l=>(items.find(x=>x.code===l.code)||{}).type==='مستديم').length;
+  $('gInsp').textContent=nd?`${fmt(nd)} من الأصناف مستديم، وبينزل معها محضر فحص ومعاينة (نموذج 6) مع مذكرة الاستلام.`:'';
   $('gSum').textContent=q.length?`${fmt(q.length)} صنف${v?' · '+money(v)+' ريال':''}`:''}
 function gAdd(){const t=$('gPick').value.trim();if(!t)return;const m=$('gMsg');m.className='msg err';
   const code=t.split(' — ')[0].trim();const it=items.find(x=>x.code===code)||items.find(x=>x.name===t);
@@ -1192,25 +1265,28 @@ $('gCommit').addEventListener('click',async()=>{
   const date=$('gDate').value||today();
   const doc={no,date,by:me(),store:$('gStore').value,sup,poNo:$('gPoN').value.trim(),poDate:$('gPoD').value,shNo:$('gShN').value.trim(),shDate:$('gShD').value,
     inNo:$('gInN').value.trim(),inDate:$('gInD').value,tmNo:$('gTmN').value.trim(),tmDate:$('gTmD').value,km:CUSTODIAN,mm:STORE_MGR,an:$('gA').value.trim(),
-    lines:ls.map(l=>{const it=items.find(x=>x.code===l.code);return {code:l.code,name:it.name,unit:it.unit,qty:Number(l.qty),price:l.price===''?'':Number(l.price)}}),at:Date.now(),cancelled:false};
+    lines:ls.map(l=>{const it=items.find(x=>x.code===l.code);return {code:l.code,name:it.name,unit:it.unit,type:it.type||'',qty:Number(l.qty),price:l.price===''?'':Number(l.price)}}),at:Date.now(),cancelled:false};
   gbusy=true;$('gCommit').disabled=true;m.className='msg ok';m.textContent='جاري الحفظ…';
-  try{await db.runTransaction(async tx=>{const ref=db.doc(docId('grns/g',no,date));const c=await tx.get(ref);if(c.exists)throw {code:'dup'};tx.set(ref,doc);tx.set(db.doc(ctrKey('gcounter',date)),{last:Math.max(no,nextGNo(yOf(date))-1)})})}
+  try{await db.runTransaction(async tx=>{const ref=db.doc(docId('grns/g',no,date));const c=await tx.get(ref);if(c.exists)throw {code:'dup'};
+    if(inspLines(doc).length)await takeInsp(tx,doc);tx.set(ref,doc);tx.set(db.doc(ctrKey('gcounter',date)),{last:Math.max(no,nextGNo(yOf(date))-1)})})}
   catch(e){gbusy=false;$('gCommit').disabled=false;m.className='msg err';m.textContent=e&&e.code==='dup'?'رقم المذكرة مستخدم من قبل.':'ما انحفظت المذكرة. حاول مرة ثانية.';return}
   logAct('إضافة للمخزون','مذكرة '+dn(no,date),sup);
   glines=[];delete $('gNo').dataset.touched;for(const k of ['gPoN','gPoD','gShN','gShD','gInN','gInD','gTmN','gTmD'])$(k).value='';
   gbusy=false;$('gCommit').disabled=false;renderGrn();
-  m.className='msg ok';m.textContent=`انحفظت مذكرة الاستلام رقم ${dn(no,date)}، وانزادت الكميات على ${sName(doc.store)}.`;
-  await dlGrn(doc,m);
+  m.className='msg ok';m.textContent=`انحفظت مذكرة الاستلام رقم ${dn(no,date)}، وانزادت الكميات على ${sName(doc.store)}.`+(doc.insp?` ومعها محضر الفحص والمعاينة رقم ${inspNo(doc)} للأصناف المستديمة.`:'');
+  await dlGrn(doc,m);if(doc.insp)await dlInsp(doc,m);
 });
 function renderGList(){
   const gs=[...grns].sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.no)-Number(a.no));
   $('glTb').innerHTML=gs.map(g=>{const v=(g.lines||[]).reduce((a,l)=>a+Number(l.qty)*Number(l.price||0),0);
-    return `<tr class="${g.cancelled?'cx':''}"><td><b>${esc(dn(g.no,g.date))}</b>${g.cancelled?' <span class="stat" style="color:var(--err)">ملغية</span>':''}</td><td>${esc(formDate(g.date))}</td><td>${esc(sName(g.store))}</td><td>${esc(g.sup||'')}</td><td class="items">${(g.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)}`).join('<br>')}</td><td class="n">${v?money(v):''}</td><td>${g.cancelled?'':`<button class="ghost" data-gdl="${esc(g.id)}">تنزيل المذكرة</button>${ro?'':`<button class="ghost" data-gcx="${esc(g.id)}">إلغاء</button>`}`}</td></tr>`}).join('');
+    return `<tr class="${g.cancelled?'cx':''}"><td><b>${esc(dn(g.no,g.date))}</b>${g.cancelled?' <span class="stat" style="color:var(--err)">ملغية</span>':''}</td><td>${esc(formDate(g.date))}</td><td>${esc(sName(g.store))}</td><td>${esc(g.sup||'')}</td><td class="items">${(g.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)}`).join('<br>')}</td><td class="n">${v?money(v):''}</td><td>${g.cancelled?'':`<button class="ghost" data-gdl="${esc(g.id)}">تنزيل المذكرة</button>${inspLines(g).length&&(g.insp||!ro)?`<button class="ghost" data-gin="${esc(g.id)}">محضر الفحص (6)</button>`:''}${ro?'':`<button class="ghost" data-gcx="${esc(g.id)}">إلغاء</button>`}`}</td></tr>`}).join('');
   $('glE').hidden=gs.length>0;
 }
 let garmed=null;
 $('glTb').addEventListener('click',async e=>{
   const d=e.target.closest('button[data-gdl]');if(d){const g=grns.find(x=>x.id===d.dataset.gdl);if(g)dlGrn(g,$('glMsg'));return}
+  const n=e.target.closest('button[data-gin]');if(n){const g=grns.find(x=>x.id===n.dataset.gin);if(!g)return;n.disabled=true;
+    try{const f=g.insp?g:await ensureInsp(g);await dlInsp(f,$('glMsg'))}catch(err){$('glMsg').className='msg err';$('glMsg').textContent='ما قدرت أجهّز محضر الفحص. حاول مرة ثانية.'}n.disabled=false;return}
   const c=e.target.closest('button[data-gcx]');if(!c||!db||ro)return;
   const g=grns.find(x=>x.id===c.dataset.gcx);if(!g)return;
   const neg=(g.lines||[]).filter(l=>{const it=items.find(x=>x.code===l.code);return it&&left(it,g.store)-Number(l.qty)<0});
@@ -1218,13 +1294,42 @@ $('glTb').addEventListener('click',async e=>{
   if(garmed!==c){if(garmed&&garmed.isConnected)garmed.textContent='إلغاء';garmed=c;c.textContent='تأكيد الإلغاء؟';return}
   c.disabled=true;garmed=null;try{await db.doc('grns/'+g.id).update({cancelled:true,cancelledAt:Date.now(),cancelledBy:me()});logAct('إلغاء مذكرة استلام','مذكرة '+dn(g.no,g.date),'')}catch(err){c.disabled=false;c.textContent='ما انلغت'}
 });
+/* ---------- inspection report (form 6): only the sustainable items of a stock-in ---------- */
+const inspLines=g=>(g.lines||[]).filter(l=>l.type==='مستديم'||(items.find(x=>x.code===l.code)||{}).type==='مستديم');
+const inspNo=g=>g.inNo||(g.insp?dn(g.insp.no,g.insp.date):'');
+const nextINo=y=>nextIn(grns.filter(g=>g.insp).map(g=>g.insp),y);
+/* reserves the next report number inside the caller's transaction and puts it on g (reads first, then writes) */
+async function takeInsp(tx,g){const date=g.inDate||g.date,ref=db.doc(ctrKey('icounter',date));const c=await tx.get(ref);
+  const no=Math.max(c.exists?Number(c.data().last||0):0,nextINo(yOf(date))-1)+1;tx.set(ref,{last:no});g.insp={no,date}}
+/* a stock-in saved before this form existed, or whose item was marked sustainable later */
+async function ensureInsp(g){const ref=db.doc('grns/'+g.id);let f=null;
+  await db.runTransaction(async tx=>{const d=await tx.get(ref);f={id:g.id,...d.data()};if(f.insp)return;await takeInsp(tx,f);tx.update(ref,{insp:f.insp})});
+  return f}
+let inBuf=null;
+async function dlInsp(g,m){
+  try{
+    if(!inBuf){const r=await fetch('insp.docx',{cache:'no-store'});if(!r.ok)throw 0;inBuf=await r.arrayBuffer()}
+    const zip=await JSZip.loadAsync(inBuf);let x=await zip.file('word/document.xml').async('string');
+    const row=(x.match(/<w:tr>(?:(?!<w:tr>).)*?\{\{ri\}\}.*?<\/w:tr>/s)||[])[0];if(!row)throw 0;
+    let tot=0,hasP=false,h=0;
+    const rows=inspLines(g).map((l,i)=>{let p={r:'',h:''},t=p;h+=String(l.name).length>30?2:1;
+      if(l.price!==''&&l.price!=null){hasP=true;p=splitSR(l.price);const lt=Math.round(Number(l.qty)*Number(l.price)*100);tot+=lt;t=splitSR(lt/100)}
+      return {ri:i+1,rn:l.name,rc:l.code,ru:l.unit,rq:fmt(l.qty),ph:p.h,pr:p.r,th:t.h,tr:t.r}});
+    x=x.replace(row,()=>rows.map(o=>row.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(o[k]??''))).join(''));
+    const T=hasP?splitSR(tot/100):{r:'',h:''},V={SN:inspNo(g),DT:formDate(g.inDate||(g.insp?g.insp.date:g.date)),PG:h<=9?'1':'2',SUP:g.sup||'',TR:T.r,TH:T.h};
+    x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(V[k]??''));
+    zip.file('word/document.xml',x);
+    const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    saveBlob(blob,`محضر فحص ومعاينة ${g.insp?fnNo(g.insp.no,g.insp.date):fnNo(g.no,g.date)}.docx`);
+  }catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز ملف محضر الفحص. نزّله من قائمة مذكرات الاستلام تحت.'}
+}
 let grnBuf=null;
 async function dlGrn(g,m){
   try{
     if(!grnBuf){const r=await fetch('grn.docx',{cache:'no-store'});if(!r.ok)throw 0;grnBuf=await r.arrayBuffer()}
     const zip=await JSZip.loadAsync(grnBuf);let x=await zip.file('word/document.xml').async('string');
     const ds=iso=>iso?formDate(iso):'';const st=STORES.find(s=>s[0]===g.store);
-    const V={SN:dn(g.no,g.date),DT:ds(g.date),PG:'2',ST:st?st[1]:'',SUP:g.sup||'',PON:g.poNo||'',POD:dshort(g.poDate),SHN:g.shNo||'',SHD:dshort(g.shDate),INN:g.inNo||'',IND:dshort(g.inDate),TMN:g.tmNo||'',TMD:dshort(g.tmDate),
+    const V={SN:dn(g.no,g.date),DT:ds(g.date),PG:'2',ST:st?st[1]:'',SUP:g.sup||'',PON:g.poNo||'',POD:dshort(g.poDate),SHN:g.shNo||'',SHD:dshort(g.shDate),INN:inspNo(g),IND:dshort(g.inDate||(g.insp?g.insp.date:'')),TMN:g.tmNo||'',TMD:dshort(g.tmDate),
       KN:g.km||CUSTODIAN,SK:ds(g.date),MN:g.mm||STORE_MGR,SM:ds(g.date),AN:g.an||'',SA:g.an?ds(g.date):''};
     let tot=0,hasP=false;
     (g.lines||[]).slice(0,22).forEach((l,i)=>{const k=i+1;const hp=l.price!==''&&l.price!=null;let p={r:'',h:''},t={r:'',h:''};
@@ -1407,10 +1512,11 @@ function renderCustody(){const q=$('kuq').value.trim().toLowerCase();const M=cus
   const ps=Object.values(M).filter(p=>!q||String(p.name).toLowerCase().includes(q)||p.lines.some(l=>String(l.name).toLowerCase().includes(q))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
   $('kuTb').innerHTML=ps.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.head||'')}</td><td class="items">${p.lines.map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(refTxt(l))})</span>`).join('<br>')}</td><td class="n">${fmt(p.lines.reduce((a,l)=>a+l.qty,0))}</td><td><button class="ghost" data-ku="${esc(norm(p.name))}">نموذج استلام عهدة</button></td></tr>`).join('');
   $('kuE').hidden=ps.length>0;const all=Object.values(M);$('kuSum').textContent=`${fmt(all.length)} موظف عنده عهدة · ${fmt(all.reduce((a,p)=>a+p.lines.reduce((b,l)=>b+l.qty,0),0))} قطعة`;
-  const rs=[...cus].sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.no)-Number(a.no));
-  $('cuTb').innerHTML=rs.map(c=>{const hasR=rets.some(r=>!r.cancelled&&r.vid===c.id);return `<tr class="${c.cancelled?'cx':''}"><td><b>${esc(dn(c.no,c.date))}</b>${c.cancelled?' <span class="stat" style="color:var(--err)">ملغية</span>':''}</td><td>${esc(formDate(c.date))}</td><td>${esc(c.recipient)}<div class="mute" style="font-size:13px">${esc(c.head||'')}</div></td><td class="items">${(c.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td>
-    <td>${c.cancelled?'':`<button class="ghost" data-cudl="${esc(c.id)}">نموذج العهدة</button>${ro?'':`<button class="ghost" data-curt="${esc(c.id)}">إرجاع</button><button class="ghost" data-cucx="${esc(c.id)}">إلغاء</button>`}`}${hasR?'<div class="mute" style="font-size:12.5px">عليها إرجاع</div>':''}${c.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(c.by)}</div>`:''}</td></tr>`}).join('');
-  $('cuE').hidden=rs.length>0}
+  sgCount('csf',cus);
+  const rs=cus.filter(c=>sgPass('csf',c)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.no)-Number(a.no));
+  $('cuTb').innerHTML=rs.map(c=>{const hasR=rets.some(r=>!r.cancelled&&r.vid===c.id);return `<tr class="${c.cancelled?'cx':''}"><td><b>${esc(dn(c.no,c.date))}</b>${c.cancelled?' <span class="stat" style="color:var(--err)">ملغية</span>':''}</td><td>${esc(formDate(c.date))}</td><td>${esc(c.recipient)}<div class="mute" style="font-size:13px">${esc(c.head||'')}</div></td><td class="items">${(c.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${sgCell(c)}</td>
+    <td>${c.cancelled?'':`<button class="ghost" data-cudl="${esc(c.id)}">نموذج العهدة</button>${ro?'':`<button class="ghost" data-curt="${esc(c.id)}">إرجاع</button><button class="ghost" data-cucx="${esc(c.id)}">إلغاء</button>`}`}${hasR?'<div class="mute" style="font-size:12.5px">عليها إرجاع</div>':''}${c.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(whoName(c.by))}</div>`:''}</td></tr>`}).join('');
+  $('cuE').hidden=rs.length>0;$('cuE').textContent=cus.length?'ما فيه عهد تطابق الاختيار.':'ما فيه عهد مصروفة للحين. اصرف صنف مستديم من صفحة المخزون والصرف وينسجل هنا.'}
 $('kuq').addEventListener('input',renderCustody);
 let cuBuf=null;
 async function dlCustody(name,ls,date,m){
@@ -1440,11 +1546,16 @@ $('bkB').addEventListener('click',async()=>{const m=$('bkMsg');m.className='msg 
     const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`نسخة احتياطية المخزون ${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
     try{localStorage.setItem('bkLast',today())}catch(e){}bkShow();logAct('نسخة احتياطية','',Object.entries(out.data).map(([k,v])=>k+' '+v.length).join(' · '));
     m.textContent='✓ نزلت النسخة الاحتياطية. احفظها في مكان آمن.'}catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز النسخة. تأكد إنك مسجّل دخول وحاول مرة ثانية.'}});
+$('bkS').addEventListener('click',async()=>{const m=$('bkMsg'),b=$('bkS');const ts=[...vouchers,...cus].filter(v=>v.signed).map(v=>sgFind(v.id));
+  if(!db||!ts.length){m.className='msg err';m.textContent='ما فيه نسخ موقعة للحين.';return}b.disabled=true;m.className='msg ok';
+  try{const zip=new JSZip();let i=0;for(const t of ts){m.textContent=`جاري التجهيز ${fmt(++i)} من ${fmt(ts.length)}…`;zip.file(sgName(t),await sgBlob(t.rec.signed))}
+    saveBlob(await zip.generateAsync({type:'blob'}),`النسخ الموقعة ${today()}.zip`);m.textContent=`✓ نزلت ${fmt(ts.length)} نسخة موقعة.`}
+  catch(e){m.className='msg err';m.textContent='ما قدرت أجهّز النسخ الموقعة. حاول مرة ثانية.'}b.disabled=false});
 function bkShow(){let d='';try{d=localStorage.getItem('bkLast')||''}catch(e){}$('bkLast').textContent=d?'آخر نسخة من هذا الجهاز: '+formDate(d):'ما نزّلت نسخة من هذا الجهاز للحين.'}
 bkShow();
 
 /* ---------- settings: activity log ---------- */
-function renderLogs(){$('lgTb').innerHTML=logs.map(l=>`<tr><td>${esc(new Date(l.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(l.by||'')}</td><td>${esc(l.action||'')}</td><td>${esc(l.ref||'')}</td><td>${esc(l.detail||'')}</td></tr>`).join('');$('lgE').hidden=logs.length>0}
+function renderLogs(){$('lgTb').innerHTML=logs.map(l=>`<tr><td>${esc(new Date(l.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(whoName(l.by))}</td><td>${esc(l.action||'')}</td><td>${esc(l.ref||'')}</td><td>${esc(l.detail||'')}</td></tr>`).join('');$('lgE').hidden=logs.length>0}
 
 /* ---------- settings: items ---------- */
 const codeNum=c=>Number(String(c).split('-')[1])||0;
@@ -1562,7 +1673,7 @@ auth.onAuthStateChanged(u=>{
   unsubs.forEach(f=>f());unsubs=[];
   ro=!u||!EDITORS.includes(String(u.email||'').toLowerCase());
   document.body.classList.toggle('ro',ro);
-  $('login').hidden=!!u;$('logout').hidden=!u;$('who').textContent=u?String(u.email||''):'';
+  $('login').hidden=!!u;$('logout').hidden=!u;$('who').textContent=u?whoName(u.email):'';
   if(!u){db=null;items=[];vouchers=[];grns=[];rets=[];counts=[];cus=[];gotI=gotV=false;$('lp').value='';renderAll();return}
   db=firebase.firestore();
   $('state').textContent='جاري تحميل البيانات…';
