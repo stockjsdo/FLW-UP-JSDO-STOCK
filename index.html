@@ -600,7 +600,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
   </table></div>
   <p class="mute" id="vtbEmpty" hidden>ما فيه سندات للحين.</p>
   <p class="msg" id="vtMsg"></p>
-  <p class="mute" style="font-size:14px">إلغاء السند يرجّع الكميات للمستودع، ويبقى رقمه محجوز في السجل. وإذا انرجع جزء من السند، سوّ له "إرجاع" بدل الإلغاء.</p>
+  <p class="mute" style="font-size:14px">إلغاء السند يرجّع الكميات للمستودع، ويبقى رقمه محجوز في السجل. وإذا انرجع جزء من السند، سوّ له "إرجاع" بدل الإلغاء. وبعد رفع النسخة الموقعة ما ينلغى السند، ويبقى الإرجاع متاح.</p>
 </section>
 
 
@@ -889,10 +889,13 @@ function renderVouchers(){
   const q=$('vq').value.trim().toLowerCase();
   sgCount('vsf',vouchers);
   const list=vouchers.filter(v=>sgPass('vsf',v)).sort((a,b)=>Number(b.no)-Number(a.no)).filter(v=>!q||dn(v.no,v.date).includes(q)||String(v.recipient||'').toLowerCase().includes(q)||(v.lines||[]).some(l=>String(l.name).toLowerCase().includes(q)||String(l.code).toLowerCase().includes(q)));
-  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(dn(v.no,v.date))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}${v.head?`<div class="mute" style="font-size:13px">رئيس الجهة: ${esc(v.head)}</div>`:''}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${sgCell(v)}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button>${ro?'':`<button class="ghost" data-rt="${esc(v.id)}">إرجاع</button><button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}`}${rets.some(r=>!r.cancelled&&r.vid===v.id)?'<div class="mute" style="font-size:12.5px">عليه إرجاع</div>':''}${v.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(whoName(v.by))}</div>`:''}</td></tr>`).join('');
+  $('vtb').innerHTML=list.map(v=>`<tr class="${v.cancelled?'cx':''}"><td><b>${esc(dn(v.no,v.date))}</b>${v.cancelled?' <span class="stat" style="color:var(--err);text-decoration:none">ملغي</span>':''}</td><td>${esc(formDate(v.date))}</td><td>${esc(v.recipient)}${v.head?`<div class="mute" style="font-size:13px">رئيس الجهة: ${esc(v.head)}</div>`:''}</td><td class="items">${(v.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${sgCell(v)}</td><td>${v.cancelled?'':`<button class="ghost" data-dl="${esc(v.id)}">تنزيل النموذج</button>${ro?'':`<button class="ghost" data-rt="${esc(v.id)}">إرجاع</button>${v.signed?'':`<button class="ghost" data-cx="${esc(v.id)}">إلغاء</button>`}`}`}${rets.some(r=>!r.cancelled&&r.vid===v.id)?'<div class="mute" style="font-size:12.5px">عليه إرجاع</div>':''}${v.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(whoName(v.by))}</div>`:''}</td></tr>`).join('');
   $('vtbEmpty').hidden=list.length>0||!gotV;$('vtbEmpty').textContent=vouchers.length?'ما فيه سندات تطابق الاختيار.':'ما فيه سندات للحين.';
 }
 $('vq').addEventListener('input',renderVouchers);
+/* a completed (signed) voucher/custody can only be returned; checked on the server too, in case another user just uploaded */
+async function cancelRec(path){const ref=db.doc(path);await db.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists||d.data().signed)throw {signed:true};tx.update(ref,{cancelled:true,cancelledAt:Date.now(),cancelledBy:me()})})}
+const SIGNED_NO='انرفعت له نسخة موقعة، فما ينلغى. سوّ له إرجاع بدل الإلغاء.';
 let armed=null;
 $('vtb').addEventListener('click',async e=>{
   const d=e.target.closest('button[data-dl]');if(d){const v=vouchers.find(x=>x.id===d.dataset.dl);if(v)download(v,$('vtMsg'));return}
@@ -901,7 +904,7 @@ $('vtb').addEventListener('click',async e=>{
   if(rets.some(r=>!r.cancelled&&r.vid===c.dataset.cx)){$('vtMsg').className='msg err';$('vtMsg').textContent='ما تقدر تلغي سند عليه إرجاع. ألغِ مستند الإرجاع أول.';return}
   if(armed!==c){if(armed&&armed.isConnected)armed.textContent='إلغاء';armed=c;c.textContent='تأكيد الإلغاء؟';return}
   c.disabled=true;armed=null;
-  try{await db.doc('vouchers/'+c.dataset.cx).update({cancelled:true,cancelledAt:Date.now(),cancelledBy:me()});const vv=vouchers.find(x=>x.id===c.dataset.cx)||{};logAct('إلغاء سند صرف','سند '+dn(vv.no,vv.date),vv.recipient||'')}catch(err){c.disabled=false;c.textContent='ما انلغى'}
+  try{await cancelRec('vouchers/'+c.dataset.cx);const vv=vouchers.find(x=>x.id===c.dataset.cx)||{};logAct('إلغاء سند صرف','سند '+dn(vv.no,vv.date),vv.recipient||'')}catch(err){if(err&&err.signed){$('vtMsg').className='msg err';$('vtMsg').textContent=SIGNED_NO}c.disabled=false;c.textContent='ما انلغى'}
 });
 
 /* ---------- dashboard ---------- */
@@ -1515,7 +1518,7 @@ function renderCustody(){const q=$('kuq').value.trim().toLowerCase();const M=cus
   sgCount('csf',cus);
   const rs=cus.filter(c=>sgPass('csf',c)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.no)-Number(a.no));
   $('cuTb').innerHTML=rs.map(c=>{const hasR=rets.some(r=>!r.cancelled&&r.vid===c.id);return `<tr class="${c.cancelled?'cx':''}"><td><b>${esc(dn(c.no,c.date))}</b>${c.cancelled?' <span class="stat" style="color:var(--err)">ملغية</span>':''}</td><td>${esc(formDate(c.date))}</td><td>${esc(c.recipient)}<div class="mute" style="font-size:13px">${esc(c.head||'')}</div></td><td class="items">${(c.lines||[]).map(l=>`${esc(l.name)} × ${fmt(l.qty)} <span class="mute" style="font-size:13px">(${esc(sName(l.store))})</span>`).join('<br>')}</td><td>${sgCell(c)}</td>
-    <td>${c.cancelled?'':`<button class="ghost" data-cudl="${esc(c.id)}">نموذج العهدة</button>${ro?'':`<button class="ghost" data-curt="${esc(c.id)}">إرجاع</button><button class="ghost" data-cucx="${esc(c.id)}">إلغاء</button>`}`}${hasR?'<div class="mute" style="font-size:12.5px">عليها إرجاع</div>':''}${c.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(whoName(c.by))}</div>`:''}</td></tr>`}).join('');
+    <td>${c.cancelled?'':`<button class="ghost" data-cudl="${esc(c.id)}">نموذج العهدة</button>${ro?'':`<button class="ghost" data-curt="${esc(c.id)}">إرجاع</button>${c.signed?'':`<button class="ghost" data-cucx="${esc(c.id)}">إلغاء</button>`}`}`}${hasR?'<div class="mute" style="font-size:12.5px">عليها إرجاع</div>':''}${c.by?`<div class="mute" style="font-size:12px">بواسطة ${esc(whoName(c.by))}</div>`:''}</td></tr>`}).join('');
   $('cuE').hidden=rs.length>0;$('cuE').textContent=cus.length?'ما فيه عهد تطابق الاختيار.':'ما فيه عهد مصروفة للحين. اصرف صنف مستديم من صفحة المخزون والصرف وينسجل هنا.'}
 $('kuq').addEventListener('input',renderCustody);
 let cuBuf=null;
@@ -1536,7 +1539,7 @@ $('cuTb').addEventListener('click',async e=>{
   const x=e.target.closest('button[data-cucx]');if(!x||!db||ro)return;const c=cus.find(y=>y.id===x.dataset.cucx);if(!c)return;
   if(rets.some(r=>!r.cancelled&&r.vid===c.id)){$('cuMsg').className='msg err';$('cuMsg').textContent='ما تقدر تلغي عهدة عليها إرجاع. ألغِ مستند الإرجاع أول.';return}
   if(cuarmed!==x){if(cuarmed&&cuarmed.isConnected)cuarmed.textContent='إلغاء';cuarmed=x;x.textContent='تأكيد الإلغاء؟';return}
-  x.disabled=true;cuarmed=null;try{await db.doc('custodies/'+c.id).update({cancelled:true,cancelledAt:Date.now(),cancelledBy:me()});logAct('إلغاء عهدة','عهدة '+dn(c.no,c.date),c.recipient||'')}catch(err){x.disabled=false;x.textContent='ما انلغت'}});
+  x.disabled=true;cuarmed=null;try{await cancelRec('custodies/'+c.id);logAct('إلغاء عهدة','عهدة '+dn(c.no,c.date),c.recipient||'')}catch(err){if(err&&err.signed){$('cuMsg').className='msg err';$('cuMsg').textContent=SIGNED_NO}x.disabled=false;x.textContent='ما انلغت'}});
 
 /* ---------- settings: backup ---------- */
 let logs=[];
