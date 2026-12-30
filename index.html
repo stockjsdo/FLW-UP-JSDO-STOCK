@@ -655,8 +655,10 @@ const docId=(p,no,d)=>yOf(d)<=2026?p+pad(no):p+yOf(d)+'-'+pad(no);
 const ctrKey=(b,d)=>yOf(d)<=2026?'meta/'+b:'meta/'+b+'-'+yOf(d);
 const me=()=>{try{return (firebase.auth().currentUser||{}).email||''}catch(e){return ''}};
 /* executor names shown instead of the login email */
-const NAMES={'or.keed.9@gmail.com':'عبدالله الرجاء','or.keed.16@gmail.com':'إدارة المستودعات','ss.fd.300@gmail.com':'صالح الرويلي'};
+const NAMES={'or.keed.9@gmail.com':'عبدالله الرجاء','or.keed.16@gmail.com':'إدارة المستودعات','ss.fd.300@gmail.com':'صالح الرويلي','a1105774440@gmail.com':'خلف الخالدي'};
 const whoName=e=>NAMES[String(e||'').trim().toLowerCase()]||String(e||'');
+/* full-access accounts that do not get the settings page. Page only: Firestore Rules do not know about it */
+const NO_SET=['a1105774440@gmail.com'],canSet=()=>!NO_SET.includes(me().toLowerCase());
 /* only this account may cancel an issue voucher or a custody, before or after the signed copy is uploaded */
 const CX_USER='or.keed.9@gmail.com',canCx=()=>me().toLowerCase()===CX_USER;
 async function logAct(action,ref,detail){try{if(db)await db.collection('logs').add({at:Date.now(),by:me(),action,ref:ref||'',detail:detail||''})}catch(e){}}
@@ -709,7 +711,8 @@ const nextNo=(y)=>nextIn(vouchers,y||yOf(today()));
 const inCart=(code,s)=>lines.filter(l=>l.code===code&&(!s||l.store===s)).reduce((a,l)=>a+Number(l.qty||0),0);
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#stock').slice(1);const VIEWS=['stock','grn','count','dashboard','vouchers','returns','custody','suppliers','receipts','cards','settings'];const ok=VIEWS.includes(v)?v:'stock';
+function route(){const v=(location.hash||'#stock').slice(1);const VIEWS=['stock','grn','count','dashboard','vouchers','returns','custody','suppliers','receipts','cards','settings'];const ok=VIEWS.includes(v)&&(v!=='settings'||canSet())?v:'stock';
+  document.querySelector('#top .hnav a[data-v="settings"]').hidden=!canSet();
   for(const n of VIEWS)$('v-'+n).hidden=n!==ok;
   document.querySelectorAll('#side nav a,#top .hnav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
   const PG={stock:'المخزون والصرف',grn:'إضافة للمخزون',receipts:'محاضر الاستلام',count:'الجرد والتصدير',returns:'مستندات الإرجاع',custody:'العهد الشخصية',settings:'الإعدادات والنسخ الاحتياطي',vouchers:'سندات الصرف',cards:'بطاقة الأصناف',suppliers:'متابعة الموردين',dashboard:'لوحة المتابعة'};
@@ -1788,13 +1791,13 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lb').disabled=
     clearTimeout(slow);$('lm').className='msg err';$('lm').textContent=(M[c]||'ما قدرت أدخل.')+(c?' ('+c+')':'')}
   $('lb').disabled=false});
 $('logout').addEventListener('click',()=>auth.signOut());
-const EDITORS=['or.keed.9@gmail.com','or.keed.16@gmail.com','ss.fd.300@gmail.com'];
+const EDITORS=['or.keed.9@gmail.com','or.keed.16@gmail.com','ss.fd.300@gmail.com','a1105774440@gmail.com'];
 let ro=true;
 auth.onAuthStateChanged(u=>{
   unsubs.forEach(f=>f());unsubs=[];
   ro=!u||!EDITORS.includes(String(u.email||'').toLowerCase());
   document.body.classList.toggle('ro',ro);
-  $('rsBox').hidden=ro||!canCx();rsReset();
+  $('rsBox').hidden=ro||!canCx();rsReset();route();
   $('login').hidden=!!u;$('logout').hidden=!u;$('who').textContent=u?whoName(u.email):'';
   if(!u){db=null;items=[];vouchers=[];grns=[];rets=[];counts=[];cus=[];gotI=gotV=false;$('lp').value='';renderAll();return}
   db=firebase.firestore();
