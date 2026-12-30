@@ -678,7 +678,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
   </section>
   <section class="panel" style="margin-top:16px">
     <h2>الموظفون ورؤساء الجهات</h2>
-    <p class="mute" style="font-size:14px;margin:0 0 10px">رئيس الجهة يتعبّى تلقائي في سند الصرف حسب الموظف، ويطلع كمسؤول في مستند الإرجاع.</p>
+    <p class="mute" style="font-size:14px;margin:0 0 10px">رئيس الجهة يتعبّى تلقائي في سند الصرف حسب الموظف، ويطلع كمسؤول في مستند الإرجاع. وإذا كان المستلم من النواب (<span id="depL"></span>) فهو نفسه رئيس الجهة، مهما كان مكانه في القائمة تحت.</p>
     <div id="pplBox" class="ppl"></div>
     <div class="row2" style="align-items:center;margin-top:10px"><input id="pNewHead" placeholder="اسم رئيس جهة جديد" style="max-width:280px"><button type="button" class="ghost" id="pAddHead">إضافة رئيس جهة</button></div>
     <div class="row2" style="align-items:center;margin-top:10px"><button id="pSave">حفظ التغييرات</button><span class="mute" id="pDirty" style="font-size:13px"></span></div>
@@ -795,11 +795,23 @@ const HEADS={
  'م. محمد عسيري':['عبدالحميد السرحاني'],
  'م. علي عقيلي':['عبدالله الكويكبي','عبدالله دغريري'],
  'م. سطام القريني':['ابراهيم ابو غيث','ريم الشميمري'],
- 'د. أحمد جميل قطان':['سطام القريني','عمرو زهير مسعود','عمرو مسعود','حسن زين الدين','فيصل الصقار','أمل عبدالحميد شقير','أمل شقير']
+ 'د. أحمد جميل قطان':['سطام القريني']
 };
 const norm=t=>String(t||'').replace(/^\s*(م|د|أ|ا)\s*\.\s*/,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ').trim();
 const EMP={};for(const h in HEADS)for(const n of HEADS[h])EMP[norm(n)]=h;
-const headFor=n=>EMP[norm(n)]||'';
+/* Deputies head their own department: when one of them is the recipient, the head on the form is the deputy, whatever the saved people list says.
+   [name with title, spellings of the name]. A title saved in the settings list wins over the one here. */
+const DEPUTIES=[
+ ['د. أمل عبدالحميد شقير',['أمل عبدالحميد شقير','أمل شقير']],
+ ['م. حسن زين الدين',['حسن زين الدين']],
+ ['د. عمرو زهير مسعود',['عمرو زهير مسعود','عمرو مسعود']],
+ ['وسمية الكليب',['وسمية الكليب']],
+ ['م. فيصل الصقار',['فيصل الصقار']]
+];
+const depName=([t,al])=>{const ks=al.map(norm);return Object.keys(HEADS).find(h=>ks.includes(norm(h)))||t};
+const depFor=n=>{const k=norm(n),d=k&&DEPUTIES.find(([,al])=>al.some(a=>norm(a)===k));return d?depName(d):''};
+const allHeads=()=>[...new Set([...Object.keys(HEADS),...DEPUTIES.map(depName)])];
+const headFor=n=>depFor(n)||EMP[norm(n)]||'';
 
 let items=[],vouchers=[],gotI=false,gotV=false,db=null;
 let lines=[],filter='all',lastDoc=null;
@@ -1638,7 +1650,7 @@ function tReasonHint(){const r=(document.querySelector('input[name=tR]:checked')
 document.querySelectorAll('input[name=tR]').forEach(x=>x.addEventListener('change',tReasonHint));
 function openRet(id){const v=vouchers.find(x=>x.id===id)||cus.find(x=>x.id===id);if(!v)return;curRetV=v;const isU=cus.includes(v);const isC=!isU&&(v.lines||[]).some(l=>inCus(v,l));
   location.hash='returns';$('retBox').hidden=false;$('retT').textContent=(isU?'مستند إرجاع عهدة رقم ':'مستند إرجاع على سند الصرف رقم ')+dn(v.no,v.date);
-  $('tDate').value=today();$('tNo').value=pad(nextTNo());$('tWho').value=v.head||headFor(v.recipient)||'';$('tMsg').className='msg';$('tMsg').textContent=isC?`الأصناف المستديمة في هذا السند ترجع من العهد الشخصية، عهدة رقم ${dn(v.cuno,v.date)}.`:'';
+  $('tDate').value=today();$('tNo').value=pad(nextTNo());$('tWho').value=depFor(v.recipient)||v.head||headFor(v.recipient)||'';$('tMsg').className='msg';$('tMsg').textContent=isC?`الأصناف المستديمة في هذا السند ترجع من العهد الشخصية، عهدة رقم ${dn(v.cuno,v.date)}.`:'';
   const lastA=[...rets].sort((a,b)=>(b.at||0)-(a.at||0)).find(r=>r.an);$('tA').value=lastA?lastA.an:'';
   $('tTb').innerHTML=(v.lines||[]).map((l,i)=>{if(inCus(v,l))return '';const done=retQty(v.id,l.code,l.store),rem=Number(l.qty)-done;
     return `<tr><td><span class="code">${esc(l.code)}</span></td><td>${esc(l.name)}</td><td>${esc(l.unit)}</td><td>${esc(sName(l.store))}</td><td class="n">${fmt(l.qty)}</td><td class="n">${fmt(done)}</td><td class="n"><input id="tq-${i}" data-ti="${i}" type="number" min="0" max="${rem}" step="any" inputmode="decimal" ${rem<=0?'disabled placeholder="انرجع كامل"':''} aria-label="الكمية المرجعة"></td></tr>`}).join('');
@@ -1783,7 +1795,7 @@ const nextUNo=(y)=>nextIn(cus,y||yOf(today()));
 function custodyMap(){const M={};
   const add=(rec,kind)=>{for(const l of rec.lines||[]){if(kind==='v'&&inCus(rec,l))continue;const it=items.find(x=>x.code===l.code)||{};const ty=l.type||it.type;if(ty!=='مستديم')continue;
     const q=Number(l.qty)-retQty(rec.id,l.code,l.store);if(q<=0)continue;const k=norm(rec.recipient);
-    (M[k]||(M[k]={name:rec.recipient,head:rec.head||headFor(rec.recipient),lines:[]})).lines.push({code:l.code,name:l.name,unit:l.unit,qty:q,cond:l.cond||'',kind,rno:rec.no,rdate:rec.date,rid:rec.id})}};
+    (M[k]||(M[k]={name:rec.recipient,head:depFor(rec.recipient)||rec.head||headFor(rec.recipient),lines:[]})).lines.push({code:l.code,name:l.name,unit:l.unit,qty:q,cond:l.cond||'',kind,rno:rec.no,rdate:rec.date,rid:rec.id})}};
   for(const c of cus)if(!c.cancelled)add(c,'u');
   for(const v of vouchers)if(!v.cancelled)add(v,'v');
   return M}
@@ -1990,10 +2002,10 @@ $('saSave').addEventListener('click',async()=>{const m=$('saMsg');m.className='m
 /* ---------- signers UI ---------- */
 function refreshPeople(){const cur=$('vHead').value;
   for(const k in EMP)delete EMP[k];for(const h in HEADS)for(const n of HEADS[h])EMP[norm(n)]=h;
-  $('vHead').innerHTML='<option value="">— اختر —</option>'+Object.keys(HEADS).map(h=>`<option>${esc(h)}</option>`).join('');$('vHead').value=cur;
-  $('heads').innerHTML=Object.keys(HEADS).map(h=>`<option value="${esc(h)}">`).join('');
-  $('emps').innerHTML=[...new Set(Object.values(HEADS).flat())].sort((a,b)=>a.localeCompare(b,'ar')).map(n=>`<option value="${esc(n)}">`).join('');}
-refreshPeople();
+  $('vHead').innerHTML='<option value="">— اختر —</option>'+allHeads().map(h=>`<option>${esc(h)}</option>`).join('');$('vHead').value=cur;
+  $('heads').innerHTML=allHeads().map(h=>`<option value="${esc(h)}">`).join('');
+  $('emps').innerHTML=[...new Set([...Object.values(HEADS).flat(),...DEPUTIES.map(d=>d[1][0])])].sort((a,b)=>a.localeCompare(b,'ar')).map(n=>`<option value="${esc(n)}">`).join('');}
+refreshPeople();$('depL').textContent=DEPUTIES.map(d=>d[1][0]).join('، ');
 $('sigW').textContent=STORE_MGR;$('sigK').textContent=CUSTODIAN;
 let headManual=false;
 function headHint(){const n=$('vName').value.trim(),h=$('vHead'),hint=$('vHeadHint'),auto=headFor(n);
@@ -2003,7 +2015,7 @@ function headHint(){const n=$('vName').value.trim(),h=$('vHead'),hint=$('vHeadHi
   if(nn&&nn===norm(STORE_MGR))warn.push('المستلم هو نفسه إدارة المستودعات');
   if(warn.length){hint.className='hint warn';hint.textContent='⚠️ '+warn.join('، ')+'.';return}
   if(!n){hint.className='hint';hint.textContent='';return}
-  if(auto&&h.value===auto){hint.className='hint ok';hint.textContent='✓ تحدد تلقائيًا حسب الموظف';return}
+  if(auto&&h.value===auto){hint.className='hint ok';hint.textContent=depFor(n)?'✓ المستلم من النواب، فهو نفسه رئيس الجهة الطالبة':'✓ تحدد تلقائيًا حسب الموظف';return}
   if(!auto){hint.className='hint warn';hint.textContent='الاسم مو موجود في قائمة الموظفين، اختر رئيس الجهة يدويًا.';return}
   hint.className='hint warn';hint.textContent='غيّرت رئيس الجهة يدويًا، والمعتاد لهذا الموظف: '+auto;
 }
