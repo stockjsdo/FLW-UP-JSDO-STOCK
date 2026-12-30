@@ -678,7 +678,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
   </section>
   <section class="panel" style="margin-top:16px">
     <h2>الموظفون ورؤساء الجهات</h2>
-    <p class="mute" style="font-size:14px;margin:0 0 10px">رئيس الجهة يتعبّى تلقائي في سند الصرف حسب الموظف، ويطلع كمسؤول في مستند الإرجاع. وإذا كان المستلم من النواب (<span id="depL"></span>) فهو نفسه رئيس الجهة، مهما كان مكانه في القائمة تحت.</p>
+    <p class="mute" style="font-size:14px;margin:0 0 10px">رئيس الجهة يتعبّى تلقائي في سند الصرف حسب الموظف، ويطلع كمسؤول في مستند الإرجاع. وإذا كان المستلم واحد من هؤلاء (<span id="depL"></span>) فهو نفسه رئيس الجهة، مهما كان مكانه في القائمة تحت.</p>
     <div id="pplBox" class="ppl"></div>
     <div class="row2" style="align-items:center;margin-top:10px"><input id="pNewHead" placeholder="اسم رئيس جهة جديد" style="max-width:280px"><button type="button" class="ghost" id="pAddHead">إضافة رئيس جهة</button></div>
     <div class="row2" style="align-items:center;margin-top:10px"><button id="pSave">حفظ التغييرات</button><span class="mute" id="pDirty" style="font-size:13px"></span></div>
@@ -795,7 +795,7 @@ const HEADS={
  'م. محمد عسيري':['عبدالحميد السرحاني'],
  'م. علي عقيلي':['عبدالله الكويكبي','عبدالله دغريري'],
  'م. سطام القريني':['ابراهيم ابو غيث','ريم الشميمري'],
- 'د. أحمد جميل قطان':['سطام القريني']
+ 'د. أحمد جميل قطان':[]
 };
 const norm=t=>String(t||'').replace(/^\s*(م|د|أ|ا)\s*\.\s*/,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ').trim();
 const EMP={};for(const h in HEADS)for(const n of HEADS[h])EMP[norm(n)]=h;
@@ -806,7 +806,8 @@ const DEPUTIES=[
  ['م. حسن زين الدين',['حسن زين الدين']],
  ['د. عمرو زهير مسعود',['عمرو زهير مسعود','عمرو مسعود']],
  ['وسمية الكليب',['وسمية الكليب']],
- ['م. فيصل الصقار',['فيصل الصقار']]
+ ['م. فيصل الصقار',['فيصل الصقار']],
+ ['م. سطام القريني',['سطام القريني']] /* not a deputy: a department head treated the same way, for now */
 ];
 const depName=([t,al])=>{const ks=al.map(norm);return Object.keys(HEADS).find(h=>ks.includes(norm(h)))||t};
 const depFor=n=>{const k=norm(n),d=k&&DEPUTIES.find(([,al])=>al.some(a=>norm(a)===k));return d?depName(d):''};
@@ -2015,7 +2016,7 @@ function headHint(){const n=$('vName').value.trim(),h=$('vHead'),hint=$('vHeadHi
   if(nn&&nn===norm(STORE_MGR))warn.push('المستلم هو نفسه إدارة المستودعات');
   if(warn.length){hint.className='hint warn';hint.textContent='⚠️ '+warn.join('، ')+'.';return}
   if(!n){hint.className='hint';hint.textContent='';return}
-  if(auto&&h.value===auto){hint.className='hint ok';hint.textContent=depFor(n)?'✓ المستلم من النواب، فهو نفسه رئيس الجهة الطالبة':'✓ تحدد تلقائيًا حسب الموظف';return}
+  if(auto&&h.value===auto){hint.className='hint ok';hint.textContent=depFor(n)?'✓ المستلم هو نفسه رئيس الجهة الطالبة':'✓ تحدد تلقائيًا حسب الموظف';return}
   if(!auto){hint.className='hint warn';hint.textContent='الاسم مو موجود في قائمة الموظفين، اختر رئيس الجهة يدويًا.';return}
   hint.className='hint warn';hint.textContent='غيّرت رئيس الجهة يدويًا، والمعتاد لهذا الموظف: '+auto;
 }
