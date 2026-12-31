@@ -404,7 +404,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
     <button data-ct="tm" class="on"><i>1</i><span><b>استلام مؤقت</b><small>نموذج 1 · TGRN</small></span></button>
     <button data-ct="in"><i>2</i><span><b>فحص ومعاينة</b><small>نموذج 6 · INS</small></span><em id="nIn" hidden></em></button>
     <button data-ct="gr"><i>3</i><span><b>مذكرة استلام</b><small>نموذج 2 · GRN · تزيد الرصيد</small></span><em id="nGr" hidden></em></button>
-    <button data-ct="dr" class="alt"><span><b>محضر استلام مباشر</b><small>نموذج 3 · RCV · يزيد الرصيد</small></span></button>
+    <button data-ct="dr" class="alt"><span><b>محضر استلام مباشر</b><small>نموذج 3 · يزيد الرصيد</small></span></button>
   </nav>
 
   <div id="ct-tm">
@@ -771,8 +771,9 @@ const yOf=d=>Number(String(d||'').slice(0,4))||new Date().getFullYear();
 const fnNo=(no,d)=>String(yOf(d)).slice(2)+'-'+String(Number(no)||0).padStart(5,'0');
 const dn=(no,d)=>'\u2066'+fnNo(no,d)+'\u2069';
 /* form codes, stored on the document as `pfx`; documents saved before the codes have none and keep printing the bare number */
-const CODE={tgrns:'TGRN',insps:'INS',grns:'GRN',receipts:'RCV'};
-const codeNo=x=>(x.pfx?x.pfx+'-':'')+fnNo(x.no,x.date);
+const CODE={tgrns:'TGRN',insps:'INS',grns:'GRN',receipts:''};
+/* form 3 has no code (Abdullah, 2026-12-31): the ones saved with RCV print the bare number too. All of them, supplier and direct, share one sequence */
+const codeNo=x=>(x.pfx&&x.pfx!=='RCV'?x.pfx+'-':'')+fnNo(x.no,x.date);
 const iso=t=>'\u2066'+t+'\u2069',cdn=x=>iso(codeNo(x));
 const nextIn=(arr,y)=>arr.filter(x=>yOf(x.date)===y).reduce((a,x)=>Math.max(a,Number(x.no||0)),0)+1;
 const docId=(p,no,d)=>yOf(d)<=2026?p+pad(no):p+yOf(d)+'-'+pad(no);
@@ -1403,7 +1404,7 @@ async function dlReceipt(r,m){
     const s=sups.find(z=>z.id===r.sup)||{};/* a supplier receipt prints its own date beside the contract number; a direct one prints the date of its invoice */
     const dd=(r.docDate||(r.store?'':r.date)||'--').split('-');
     const V={SN:r.draft?'مسودة':cdn(r),DT:formDate(r.date),SUP:s.name||r.supName||'',DKIND:r.docKind||'عرض السعر',DN:r.docNo||'',DDD:dd[2]||'',DMM:dd[1]||'',DYY:dd[0]||'',
-      TW:words,TH:np?'':String(th).padStart(2,'0'),TR:np?'':String(tr),RN:r.recv||RECV_NAME,TN:r.tech||TECH_NAME,HN:r.head||RHEAD_NAME,SR:formDate(r.date),ST:formDate(r.date),SH:formDate(r.date)};
+      TW:words,TL:r.store?'الإجمالي':'الإجمالي شامل ضريبة القيمة المضافة 15%',TH:np?'':String(th).padStart(2,'0'),TR:np?'':String(tr),RN:r.recv||RECV_NAME,TN:r.tech||TECH_NAME,HN:r.head||RHEAD_NAME,SR:formDate(r.date),ST:formDate(r.date),SH:formDate(r.date)};
     x=x.replace(/\{\{(\w+)\}\}/g,(a,k)=>xe(V[k]??''));
     zip.file('word/document.xml',x);
     const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
