@@ -321,7 +321,7 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
       <div class="row2" style="align-items:center"><button id="saSave">حفظ المشروع</button><button type="button" class="ghost" id="saX">إلغاء</button></div>
       <p class="msg" id="saMsg"></p>
     </section>
-    <div id="supSeed" class="panel" hidden style="margin-top:14px"><p>بنود عقد ام إتش سي سي للضيافة (38 بند) للحين ما انضافت.</p><button id="supSeedB">استورد بنود العقد</button><p class="msg" id="supSeedM"></p></div>
+    <div id="supSeed" class="panel" hidden style="margin-top:14px"><p>بنود عقد ام إتش سي سي للضيافة (39 بند) للحين ما انضافت.</p><button id="supSeedB">استورد بنود العقد</button><p class="msg" id="supSeedM"></p></div>
   </div>
   <div id="supView" hidden>
     <div class="sup-head"><div><h2 id="sName"></h2><p class="mute" id="sMeta" style="margin:4px 0 0"></p></div><button class="back" id="supBack" type="button">← كل الموردين</button></div>
@@ -336,6 +336,13 @@ body.ro .layout{grid-template-columns:240px minmax(0,1fr)}
       <section class="panel"><h2>قيمة التوريد حسب الشهر</h2><p class="mute sub">شامل الضريبة، من بداية العقد</p><div class="mchart" id="sMonths"></div></section>
       <section class="panel"><h2>الأكثر توريدًا</h2><p class="mute sub">نسبة المورّد من كمية العقد</p><div class="chart" id="sTop"></div><p class="mute" id="sTopE" hidden>ما فيه توريد للحين.</p></section>
     </div>
+    <section class="panel edt" id="wkBox" style="margin-bottom:16px;border-top:4px solid var(--gold)" hidden>
+      <h2>تحديث بند عمال الضيافة</h2>
+      <p style="margin:0 0 6px">السعر الحالي للعامل عن السنة كاملة. التحديث يخليه شهري، شامل الضريبة:</p>
+      <ul style="margin:0 0 8px;padding-inline-start:20px"><li>عامل ضيافة: عاملين × 12 شهر = 24، والشهر 1,286.40 ريال</li><li>عاملة ضيافة (بند 39 جديد): عاملة × 12 شهر = 12، والشهر 1,286.40 ريال</li></ul>
+      <p class="mute" id="wkOld" style="margin:0 0 8px"></p>
+      <button id="wkB" type="button">حدّث البنود</button><p class="msg" id="wkM"></p>
+    </section>
     <section class="panel">
       <h2>محضر استلام جديد</h2>
       <div class="rbar panel" style="box-shadow:none">
@@ -1279,6 +1286,14 @@ function openSup(id){curSup=id;location.hash='suppliers';$('supHome').hidden=tru
   renderSup();}
 $('supList').addEventListener('click',e=>{const b=e.target.closest('[data-sup]');if(b)openSup(b.dataset.sup)});
 $('supBack').addEventListener('click',()=>{curSup=null;$('supHome').hidden=false;$('supView').hidden=true;renderSupHome()});
+/* 2026-12-31, Abdullah: the workers' price in the contract table is for a whole year, so it is received by the month.
+   Quantities are worker-months: 2 workers x 12 and 1 x 12. The live items are changed once, with the button, from mhcc.json. */
+const wkItem=()=>supItems.find(i=>i.sup==='mhcc'&&i.no===38);
+const wkNeeds=()=>curSup==='mhcc'&&!!wkItem()&&!(wkItem().unit==='عامل/شهر'&&supItems.some(i=>i.sup==='mhcc'&&i.no===39));
+$('wkB').addEventListener('click',async()=>{const m=$('wkM');if(!db||ro||!wkNeeds())return;$('wkB').disabled=true;m.className='msg ok';m.textContent='جاري التحديث…';
+  try{const j=await (await fetch('mhcc.json',{cache:'no-store'})).json(),b=db.batch();for(const i of j.items.filter(i=>i.no===38||i.no===39))b.set(db.doc(i.no===38?'supItems/'+wkItem().id:'supItems/mhcc-39'),i);await b.commit();
+    logAct('تحديث بند عمال الضيافة','ام إتش سي سي','السعر شهري، وعاملة ضيافة بند 39');m.textContent=''}
+  catch(e){m.className='msg err';m.textContent='ما تحدّثت البنود. حاول مرة ثانية.'}$('wkB').disabled=false});
 function renderSup(){
   if(!curSup)return;const s=sups.find(x=>x.id===curSup);if(!s)return;
   const its=supItems.filter(i=>i.sup===curSup).sort((a,b)=>a.no-b.no);
@@ -1301,6 +1316,8 @@ function renderSup(){
     return `<tr class="${v?'has':''}"><td class="n">${i.no}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n">${fmt(i.qty)}</td><td class="n">${fmt(d)}</td><td class="n"><b>${fmt(rem)}</b></td><td class="n">${(d/i.qty*100).toFixed(0)}%</td><td class="n"><input id="rq-${i.no}" data-no="${i.no}" type="number" min="0" step="any" inputmode="decimal" value="${esc(v)}" aria-label="الكمية الموردة ${esc(i.name)}" ${ro?'disabled':''}>${over?'<span class="over">أكثر من المتبقي</span>':''}</td><td class="n">${money(i.price*vatOf(curSup))}</td><td class="n" id="rv-${i.no}">${v?money(v*i.price*vatOf(curSup)):''}</td></tr>`}).join('');
   if(keepFocus&&$(keepFocus)){const el=$(keepFocus);el.focus();const L=el.value.length;try{el.setSelectionRange(L,L)}catch(e){}}
   updSum(its);
+  $('wkBox').hidden=ro||!wkNeeds();
+  const wo=live.filter(r=>(r.lines||[]).some(l=>l.no===38));$('wkOld').textContent=wo.length?`محاضر معتمدة فيها عامل ضيافة بالسعر السنوي: ${wo.map(cdn).join('، ')}. تبقى مثل ما هي، وإذا تبيها بالسعر الشهري ألغها وسوّها من جديد.`:'';
   // drafts
   const ds=rdrafts.filter(d=>d.sup===curSup).sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.at||0)-(b.at||0));
   /* approved or deleted on another device: empty the form, so the same quantities are not approved twice */
