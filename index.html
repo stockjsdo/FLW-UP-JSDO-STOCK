@@ -1276,8 +1276,8 @@ function renderSupHome(){
 }
 let lastSup='',rDraftId='',rdrafts=[];
 /* the document on form 3 of a supplier is the contract. Old suppliers kept a price-offer number in docNo, so it is not reused.
-   A supplier added on the site has its contract number in `contract`; the seeded one has the contract's name there. */
-const supNo=s=>s.contractNo||(s.id==='mhcc'?'':s.contract||'');
+   A supplier added on the site has its contract number in `contract`; the seeded one has the contract's name there, so its number is here until it is saved on the supplier. */
+const supNo=s=>s.contractNo||(s.id==='mhcc'?'261043012261':s.contract||'');
 function resetRForm(){const s=sups.find(x=>x.id===curSup)||{};for(const k in rqty)delete rqty[k];rDraftId='';delete $('rNo').dataset.touched;
   $('rKind').value=s.contractNo&&s.docKind||'عقد';$('rDocNo').value=supNo(s);$('rDate').value=today()}
 function openSup(id){curSup=id;location.hash='suppliers';$('supHome').hidden=true;$('supView').hidden=false;
