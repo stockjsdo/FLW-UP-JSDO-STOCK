@@ -1287,9 +1287,9 @@ function openSup(id){curSup=id;location.hash='suppliers';$('supHome').hidden=tru
 $('supList').addEventListener('click',e=>{const b=e.target.closest('[data-sup]');if(b)openSup(b.dataset.sup)});
 $('supBack').addEventListener('click',()=>{curSup=null;$('supHome').hidden=false;$('supView').hidden=true;renderSupHome()});
 /* 2026-12-31, Abdullah: the workers' price in the contract table is for a whole year, so it is received by the month, as unit "عدد"
-   with 12 in the contract. Item 38 is one month of both workers together; item 39 is one month of the one female worker.
+   with 12 in the contract. Both prices are one worker for one month.
    The same values are in mhcc.json. Items saved before are changed once, with the button. */
-const WK=[{sup:'mhcc',no:38,name:'عامل ضيافة',unit:'عدد',qty:12,price:2237.217383,who:'العاملين الاثنين'},{sup:'mhcc',no:39,name:'عاملة ضيافة',unit:'عدد',qty:12,price:1118.608692,who:'عاملة وحدة'}];
+const WK=[{sup:'mhcc',no:38,name:'عامل ضيافة',unit:'عدد',qty:12,price:1118.608692,who:'عامل واحد'},{sup:'mhcc',no:39,name:'عاملة ضيافة',unit:'عدد',qty:12,price:1118.608692,who:'عاملة وحدة'}];
 const wkItem=no=>supItems.find(i=>i.sup==='mhcc'&&i.no===no);
 const wkNeeds=()=>curSup==='mhcc'&&!!wkItem(38)&&WK.some(w=>{const i=wkItem(w.no);return !i||i.unit!==w.unit||i.qty!==w.qty||i.price!==w.price});
 $('wkL').innerHTML=WK.map(w=>`<li>${w.name} (بند ${w.no}): الكمية ${w.qty}، والشهر ${money(w.price*VAT)} ريال (${w.who})</li>`).join('');
